@@ -1,0 +1,626 @@
+
+/* ==========================================
+   CAMPUSFIX - CRIMSON ELEGANCE THEME
+   Professional University Project
+
+   Used for:
+   1. Homepage
+   2. Login Page
+   3. Registration Page
+
+   Student Dashboard CSS will be stored
+   separately in static/css/student.css
+========================================== */
+
+
+/* ==========================================
+   1. GLOBAL BRAND COLOURS
+========================================== */
+
+:root {
+    /* Main Brand Colours */
+    --espresso: #343036;
+    --chocolate: #C1121F;
+    --caramel: #C58A9B;
+    --cream: #F7EFF1;
+    --background: #F7EFF1;
+    --muted: #6F666D;
+    --white: #FFFDFB;
+
+    /* Additional Brand Colours */
+    --primary: #C1121F;
+    --secondary: #C58A9B;
+    --accent: #65A832;
+    --border-color: #E8DDE0;
+}
+
+
+/* ==========================================
+   2. GLOBAL STYLING
+========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--espresso);
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   3. NAVIGATION BAR
+========================================== */
+
+.navbar {
+    background: var(--white);
+    padding: 15px 3%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    flex-shrink: 0;
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.brand span:last-child {
+    color: var(--espresso);
+}
+
+.brand-icon {
+    background: var(--primary);
+    color: var(--white);
+    padding: 9px;
+    font-size: 14px;
+    border-radius: 11px;
+}
+
+.site-logo {
+    display: block;
+    width: 220px;
+    max-width: 100%;
+    height: auto;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin-left: auto;
+}
+
+.nav-links a {
+    color: var(--espresso);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 14px;
+    transition: all 0.25s ease;
+}
+
+.nav-links a:hover {
+    color: var(--primary);
+}
+
+.nav-links .nav-button {
+    background: var(--primary);
+    color: var(--white);
+    padding: 11px 18px;
+    border-radius: 8px;
+}
+
+.nav-links .nav-button:hover {
+    background: #97101A;
+    color: var(--white);
+}
+
+
+/* ==========================================
+   4. NAVIGATION LOGIN BUTTON
+========================================== */
+
+.nav-links .login-btn {
+    display: inline-block;
+    background: var(--primary);
+    color: var(--white);
+    padding: 11px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: all 0.25s ease;
+}
+
+.nav-links .login-btn:hover {
+    background: #97101A;
+    color: var(--white);
+    transform: translateY(-2px);
+}
+
+
+/* ==========================================
+   5. HERO SECTION
+========================================== */
+
+.hero {
+    width: 86%;
+    margin: 35px auto 70px;
+    padding: 70px 6%;
+
+    background: linear-gradient(
+        120deg,
+        #C1121F,
+        #8F1525
+    );
+
+    color: var(--white);
+    border-radius: 22px;
+
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr;
+    align-items: center;
+    gap: 40px;
+
+    box-shadow: 0 18px 40px rgba(193, 18, 31, 0.13);
+}
+
+.eyebrow {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--white);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 30px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    padding: 8px 16px;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-size: clamp(34px, 4vw, 56px);
+    line-height: 1.18;
+    letter-spacing: -1.4px;
+    margin-bottom: 22px;
+}
+
+.hero h1 span {
+    color: #F7DDE3;
+    display: block;
+}
+
+.hero p {
+    color: #FFF0F2;
+    font-size: 16px;
+    max-width: 550px;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 30px;
+}
+
+
+/* ==========================================
+   6. HOMEPAGE BUTTONS
+========================================== */
+
+.btn-primary,
+.btn-outline {
+    display: inline-block;
+    padding: 13px 23px;
+    border-radius: 9px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background: var(--white);
+    color: var(--primary);
+}
+
+.btn-primary:hover {
+    background: var(--cream);
+    transform: translateY(-2px);
+}
+
+.btn-outline {
+    border: 1px solid #F7DDE3;
+    color: var(--white);
+}
+
+.btn-outline:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-2px);
+}
+
+
+/* ==========================================
+   7. HERO VISUAL
+========================================== */
+
+.hero-visual {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 22px;
+    padding: 45px 20px;
+}
+
+.visual-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #F7DDE3;
+}
+
+.visual-icon {
+    font-size: 90px;
+    margin: 15px 0;
+}
+
+.hero-visual h2 {
+    font-size: 25px;
+}
+
+.hero-visual p {
+    color: #F7DDE3;
+}
+
+
+/* ==========================================
+   8. HOMEPAGE SECTIONS
+========================================== */
+
+.section {
+    width: 86%;
+    margin: 0 auto 85px;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.section-tag {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.section-heading h2 {
+    font-size: 34px;
+    margin: 8px 0;
+    color: var(--espresso);
+}
+
+.section-heading p {
+    color: var(--muted);
+}
+
+
+/* ==========================================
+   9. SERVICE CARDS
+========================================== */
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.card {
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 30px;
+    transition: all 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(193, 18, 31, 0.08);
+    border-color: var(--secondary);
+}
+
+.card-icon {
+    background: var(--cream);
+    width: 60px;
+    height: 60px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 29px;
+    margin-bottom: 22px;
+    color: var(--primary);
+}
+
+.card h3 {
+    margin-bottom: 10px;
+    font-size: 19px;
+    color: var(--espresso);
+}
+
+.card p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* ==========================================
+   10. SUCCESS INDICATORS
+========================================== */
+
+.status-success {
+    color: #3E6D1E;
+}
+
+.success-icon {
+    color: var(--accent);
+}
+
+
+/* ==========================================
+   11. HOMEPAGE FOOTER
+========================================== */
+
+footer {
+    background: var(--espresso);
+    color: var(--white);
+    text-align: center;
+    padding: 45px 20px;
+}
+
+.footer-brand {
+    font-size: 26px;
+    font-weight: 800;
+}
+
+footer p {
+    margin: 7px 0;
+}
+
+footer small {
+    color: #E8DDE0;
+}
+
+
+/* ==========================================
+   12. AUTHENTICATION FORM IMPROVEMENTS
+========================================== */
+
+.auth-form input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(193, 18, 31, 0.12);
+}
+
+.auth-button {
+    background: var(--primary);
+    color: var(--white);
+    font-weight: 700;
+    transition: all 0.25s ease;
+}
+
+.auth-button:hover {
+    background: #97101A;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(193, 18, 31, 0.18);
+}
+
+
+/* ==========================================
+   13. LOGIN / REGISTER SWITCH BUTTON
+========================================== */
+
+.auth-switch-button {
+    border: none;
+    background: transparent;
+    color: var(--primary);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth-switch-button:hover {
+    text-decoration: underline;
+}
+
+.auth-switch-button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   14. AUTHENTICATION MESSAGES
+========================================== */
+
+.flash-message {
+    padding: 13px 16px;
+    margin-bottom: 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.flash-message.success {
+    background: #E8F5E5;
+    border: 1px solid #A9D3A2;
+    color: #28652D;
+}
+
+.flash-message.error {
+    background: #FFF0F0;
+    border: 1px solid #E7B0B0;
+    color: #A32632;
+}
+
+
+/* ==========================================
+   15. KEYBOARD ACCESSIBILITY
+========================================== */
+
+.nav-links a:focus-visible,
+.brand:focus-visible,
+.auth-button:focus-visible,
+.auth-switch a:focus-visible,
+.auth-switch-button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+}
+
+
+/* ==========================================
+   16. TABLET RESPONSIVENESS
+========================================== */
+
+@media (max-width: 1050px) {
+
+    .navbar {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .nav-links {
+        margin-left: 0;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 800px) {
+
+    .navbar {
+        flex-direction: column;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 13px;
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        padding: 45px 25px;
+    }
+
+    .hero-visual {
+        display: none;
+    }
+
+    .card-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+/* ==========================================
+   17. MOBILE RESPONSIVENESS
+========================================== */
+
+@media (max-width: 600px) {
+
+    .site-logo {
+        width: 190px;
+    }
+
+    .navbar {
+        flex-direction: column;
+        gap: 18px;
+        padding: 20px 4%;
+    }
+
+    .nav-links {
+        margin-left: 0;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .nav-links a {
+        font-size: 13px;
+    }
+
+    .nav-links .login-btn {
+        padding: 10px 15px;
+    }
+
+    .auth-container {
+        width: 100%;
+        padding: 28px 22px;
+    }
+
+    .auth-section {
+        padding: 35px 15px;
+    }
+}
+
+@media (max-width: 550px) {
+
+    .card-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-heading h2 {
+        font-size: 27px;
+    }
+
+    .hero,
+    .section {
+        width: 92%;
+    }
+}
+
+
+/* ==========================================
+   18. REDUCED MOTION SUPPORT
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    .card,
+    .btn-primary,
+    .btn-outline,
+    .auth-button,
+    .nav-links a {
+        transition: none;
+    }
+}
+
+
+/* ==========================================
+   END OF CAMPUSFIX PUBLIC STYLESHEET
+
+   Student Panel:
+   static/css/student.css
+
+   Admin Panel:
+   static/css/admin.css
+========================================== */

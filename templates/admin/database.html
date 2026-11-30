@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Database Overview | CampusFix</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        .database-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .database-card {
+            background: var(--admin-white);
+            border: 1px solid var(--admin-border);
+            border-radius: 14px;
+            padding: 23px;
+            box-shadow: var(--admin-shadow);
+        }
+
+        .database-card h3 {
+            color: var(--admin-muted);
+            font-size: 14px;
+            margin: 0 0 12px;
+        }
+
+        .database-number {
+            color: var(--admin-primary);
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .database-info {
+            overflow-wrap: anywhere;
+            padding: 15px;
+            background: var(--admin-background);
+            border-radius: 9px;
+            font-size: 13px;
+        }
+
+        .database-badge {
+            background: #E8F5E5;
+            color: #28652D;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        @media(max-width: 750px) {
+            .database-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="admin-body">
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="admin-sidebar">
+
+        <div class="admin-brand">
+            Campus<span>Fix</span>
+        </div>
+
+        <nav class="admin-nav">
+
+            <a href="{{ url_for('admin_dashboard') }}">
+                ◈ Dashboard
+            </a>
+
+            <a href="{{ url_for('admin_issues') }}">
+                ▣ All Issues
+            </a>
+
+            <a href="{{ url_for('admin_students') }}">
+                ♙ Students
+            </a>
+
+            <a href="{{ url_for('admin_reports') }}">
+                ◷ Reports & Analytics
+            </a>
+
+            <a href="{{ url_for('admin_database') }}"
+               class="active">
+                ▤ Database Overview
+            </a>
+
+        </nav>
+
+        <div style="margin-top:40px;">
+            <form method="POST" action="{{ url_for('logout') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        style="background:none;border:none;
+                        color:#E8DDE0;font-size:15px;
+                        cursor:pointer;">
+                    ↪ Logout
+                </button>
+
+            </form>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+            <div>
+                <h1>Database Overview</h1>
+
+                <p class="admin-subtitle">
+                    CampusFix – Database Monitoring & Information
+                </p>
+            </div>
+
+            <span class="database-badge">
+                Read Only
+            </span>
+        </header>
+
+        <!-- DATABASE STATISTICS -->
+
+        <section class="database-grid">
+
+            <div class="database-card">
+                <h3>Total Database Tables</h3>
+
+                <div class="database-number">
+                    {{ overview.total_tables }}
+                </div>
+
+                <small>Application tables</small>
+            </div>
+
+            <div class="database-card">
+                <h3>Total Database Records</h3>
+
+                <div class="database-number">
+                    {{ overview.total_records }}
+                </div>
+
+                <small>Records across all tables</small>
+            </div>
+
+            <div class="database-card">
+                <h3>Database File Size</h3>
+
+                <div class="database-number">
+                    {{ overview.database_size }}
+                </div>
+
+                <small>Megabytes (MB)</small>
+            </div>
+
+        </section>
+
+        <!-- DATABASE TABLE LIST -->
+
+        <section class="admin-card">
+
+            <h2>Database Table Information</h2>
+
+            <p style="color:var(--admin-muted);
+                      font-size:13px;margin-bottom:20px;">
+
+                Overview of all application tables
+                stored in the CampusFix SQLite database.
+
+            </p>
+
+            <div class="admin-table-wrapper">
+
+                <table class="admin-table">
+
+                    <thead>
+                        <tr>
+                            <th>SL</th>
+                            <th>Table Name</th>
+                            <th>Total Records</th>
+                            <th>Total Columns</th>
+                            <th>Database Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for table in tables %}
+
+                        <tr>
+                            <td>{{ loop.index }}</td>
+
+                            <td>
+                                <strong>{{ table.name }}</strong>
+                            </td>
+
+                            <td>
+                                {{ table.records }}
+                            </td>
+
+                            <td>
+                                {{ table.columns }}
+                            </td>
+
+                            <td>
+                                <span class="database-badge">
+                                    Available
+                                </span>
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5"
+                                style="text-align:center;">
+                                No database tables found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- DATABASE LOCATION -->
+
+        <section class="admin-card">
+
+            <h2>Database File Information</h2>
+
+            <div class="database-info">
+
+                <strong>Database Location:</strong>
+
+                <p>{{ database_path }}</p>
+
+                <strong>Database Engine:</strong>
+
+                <p>SQLite</p>
+
+                <strong>Access Mode:</strong>
+
+                <p>Read Only Monitoring</p>
+
+            </div>
+
+        </section>
+
+        <footer style="text-align:center;padding:20px;
+                       color:var(--admin-muted);
+                       font-size:12px;">
+
+            CampusFix | CSE Department Building
+            <br>
+            Database Monitoring System
+
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

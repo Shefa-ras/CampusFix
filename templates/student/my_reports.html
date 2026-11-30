@@ -1,0 +1,223 @@
+
+{% extends "student/base.html" %}
+
+{% block title %}My Reports{% endblock %}
+{% block page_name %}My Reports{% endblock %}
+
+{% block content %}
+
+<section class="sp-page-intro mr-page-heading">
+    <div>
+        <span class="sp-overline">STUDENT SERVICES / MY REPORTS</span>
+        <h1>My Reports</h1>
+        <p>View and track the issues you have submitted.</p>
+    </div>
+
+    <a href="{{ url_for('report_issue') }}"
+       class="mr-primary-button">
+        <svg class="sp-icon"><use href="#i-plus"/></svg>
+        New Report
+    </a>
+</section>
+
+<!-- SUMMARY -->
+<div class="mr-summary-grid">
+
+    <div class="mr-summary-card">
+        <span>Total Reports</span>
+        <strong>{{ summary['total'] or 0 }}</strong>
+        <small>All submitted issues</small>
+    </div>
+
+    <div class="mr-summary-card">
+        <span>Under Review</span>
+        <strong>{{ summary['under_review'] or 0 }}</strong>
+        <small>Awaiting admin assessment</small>
+    </div>
+
+    <div class="mr-summary-card">
+        <span>In Progress</span>
+        <strong>{{ summary['in_progress'] or 0 }}</strong>
+        <small>Currently being addressed</small>
+    </div>
+
+    <div class="mr-summary-card">
+        <span>Resolved</span>
+        <strong>{{ summary['resolved'] or 0 }}</strong>
+        <small>Completed reports</small>
+    </div>
+
+</div>
+
+<!-- REPORT LIST -->
+<section class="mr-list-panel">
+
+    <div class="mr-list-header">
+        <div>
+            <h2>Submitted Issues</h2>
+            <p>Your personal reporting history</p>
+        </div>
+
+        <span class="mr-result-count">
+            {{ reports|length }} result(s)
+        </span>
+    </div>
+
+    <!-- FILTERS -->
+    <form action="{{ url_for('my_reports') }}"
+          method="GET"
+          class="mr-filters">
+
+        <div class="mr-search-field">
+            <label for="report-search">Search reports</label>
+            <input
+                type="search"
+                id="report-search"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search title, category or location..."
+                maxlength="100"
+            >
+        </div>
+
+        <div class="mr-status-field">
+            <label for="report-status">Status</label>
+            <select id="report-status" name="status">
+                <option value="">All Statuses</option>
+
+                {% for status in statuses %}
+                    <option value="{{ status }}"
+                        {% if selected_status == status %}
+                            selected
+                        {% endif %}>
+                        {{ status }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="mr-filter-button">
+            Apply Filter
+        </button>
+
+        <a href="{{ url_for('my_reports') }}"
+           class="mr-clear-button">
+            Clear
+        </a>
+    </form>
+
+    {% if reports %}
+
+    <div class="mr-table-scroll">
+        <table class="mr-table">
+            <thead>
+                <tr>
+                    <th>Issue</th>
+                    <th>Category</th>
+                    <th>Location</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for report in reports %}
+
+                {% set status_class = {
+                    'Submitted': 'submitted',
+                    'Under Review': 'review',
+                    'In Progress': 'progress',
+                    'Resolved': 'resolved'
+                }.get(report['status'], 'submitted') %}
+
+                <tr>
+                    <td>
+                        <span class="mr-issue-id">
+                            #{{ "%04d"|format(report['id']) }}
+                        </span>
+
+                        <a href="{{ url_for(
+                                'report_details',
+                                issue_id=report['id']
+                            ) }}"
+                           class="mr-issue-title">
+                            {{ report['title'] }}
+                        </a>
+                    </td>
+
+                    <td>{{ report['category'] }}</td>
+
+                    <td>
+                        <span class="mr-location">
+                            {{ report['floor'] }}
+                            <small>{{ report['room'] }}</small>
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ report['created_at'][:10] }}
+                    </td>
+
+                    <td>
+                        <span class="mr-status {{ status_class }}">
+                            {{ report['status'] }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <a class="mr-view-link"
+                           href="{{ url_for(
+                               'report_details',
+                               issue_id=report['id']
+                           ) }}">
+                            View Details
+                        </a>
+                    </td>
+                </tr>
+
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="mr-empty-state">
+        <div class="mr-empty-icon">
+            <svg class="sp-icon">
+                <use href="#i-file"/>
+            </svg>
+        </div>
+
+        {% if search_query or selected_status %}
+
+            <h3>No matching reports</h3>
+            <p>Try changing your search or status filter.</p>
+
+            <a href="{{ url_for('my_reports') }}"
+               class="mr-primary-button">
+                Clear Filters
+            </a>
+
+        {% else %}
+
+            <h3>You haven't submitted any reports yet</h3>
+            <p>
+                When you report an issue in the CSE Building,
+                it will appear here for tracking.
+            </p>
+
+            <a href="{{ url_for('report_issue') }}"
+               class="mr-primary-button">
+                Submit Your First Report
+            </a>
+
+        {% endif %}
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

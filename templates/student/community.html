@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Community Issues | CampusFix</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/student.css') }}">
+
+</head>
+
+<body class="community-body">
+
+    <!-- NAVIGATION -->
+    <header class="community-header">
+
+        <a href="{{ url_for('dashboard') }}"
+           class="community-brand">
+            Campus<span>Fix</span>
+        </a>
+
+        <nav class="community-nav">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('my_reports') }}">My Reports</a>
+            <a href="{{ url_for('community') }}" class="active">
+                Community
+            </a>
+            <a href="{{ url_for('student_page', slug='notifications') }}">
+                Notifications
+            </a>
+            <a href="{{ url_for('student_page', slug='profile') }}">
+                Profile
+            </a>
+        </nav>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="community-container">
+
+        <section class="community-heading">
+
+            <div>
+                <span class="community-eyebrow">
+                    CAMPUSFIX COMMUNITY
+                </span>
+
+                <h1>Community Issues</h1>
+
+                <p>
+                    Explore reported problems, support other students
+                    and help improve your CSE Department.
+                </p>
+            </div>
+
+            <a href="{{ url_for('report_issue') }}"
+               class="community-report-btn">
+                + Report an Issue
+            </a>
+
+        </section>
+
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="community-messages">
+
+                    {% for category, message in messages %}
+                        <div class="community-message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+            {% endif %}
+        {% endwith %}
+
+
+        <!-- SEARCH AND FILTER -->
+        <section class="community-filter">
+
+            <form method="GET"
+                  action="{{ url_for('community') }}"
+                  class="community-filter-form">
+
+                <input
+                    type="search"
+                    name="q"
+                    placeholder="Search issues, rooms or categories..."
+                    value="{{ search_query }}"
+                >
+
+                <select name="category">
+
+                    <option value="">All Categories</option>
+
+                    {% for category in categories %}
+                        <option
+                            value="{{ category }}"
+                            {% if selected_category == category %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ category }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit">
+                    Search
+                </button>
+
+                <a href="{{ url_for('community') }}">
+                    Clear
+                </a>
+
+            </form>
+
+        </section>
+
+
+        <!-- COMMUNITY ISSUE LIST -->
+        <section class="community-issues-section">
+
+            <div class="community-section-title">
+
+                <div>
+                    <h2>Reported Issues</h2>
+
+                    <p>
+                        Issues submitted by CampusFix students
+                    </p>
+                </div>
+
+                <span class="community-count">
+                    {{ issues|length }} Issues
+                </span>
+
+            </div>
+
+
+            <div class="community-issue-grid">
+
+                {% for issue in issues %}
+
+                    <article class="community-issue-card">
+
+                        <div class="community-card-top">
+
+                            <span class="community-category">
+                                {{ issue.category }}
+                            </span>
+
+                            <span class="community-status
+                                {% if issue.status == 'Resolved' %}
+                                    resolved
+                                {% elif issue.status == 'In Progress' %}
+                                    progress
+                                {% elif issue.status == 'Under Review' %}
+                                    review
+                                {% else %}
+                                    submitted
+                                {% endif %}">
+
+                                {{ issue.status }}
+
+                            </span>
+
+                        </div>
+
+
+                        <h3>{{ issue.title }}</h3>
+
+                        <p class="community-description">
+                            {{ issue.description }}
+                        </p>
+
+
+                        <div class="community-location">
+
+                            <span>
+                                Floor: {{ issue.floor }}
+                            </span>
+
+                            <span>
+                                Room: {{ issue.room }}
+                            </span>
+
+                        </div>
+
+
+                        <div class="community-details">
+
+                            <span>
+                                Severity: {{ issue.severity }}/5
+                            </span>
+
+                            <span>
+                                Priority: {{ issue.priority_score }}
+                            </span>
+
+                        </div>
+
+
+                        <div class="community-author">
+                            Reported by:
+                            <strong>{{ issue.student_name }}</strong>
+                        </div>
+
+
+                        {% if issue.safety_flag %}
+                            <div class="community-safety">
+                                Safety Hazard — Requires attention
+                            </div>
+                        {% endif %}
+
+
+                        <div class="community-card-footer">
+
+                            <div class="community-vote-count">
+                                ▲ {{ issue.vote_count }} Votes
+                            </div>
+
+
+                            {% if issue.student_id == current_user.id|int %}
+
+                                <button class="community-vote-btn"
+                                        type="button"
+                                        disabled>
+                                    Your Issue
+                                </button>
+
+                            {% elif issue.has_voted %}
+
+                                <button class="community-vote-btn voted"
+                                        type="button"
+                                        disabled>
+                                    ✓ Voted
+                                </button>
+
+                            {% else %}
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'vote_issue',
+                                        issue_id=issue.id
+                                    ) }}"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="community-vote-btn"
+                                    >
+                                        ▲ Upvote
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+                {% else %}
+
+                    <div class="community-empty">
+
+                        <h3>No Issues Found</h3>
+
+                        <p>
+                            There are currently no matching community
+                            issues. Try another search or category.
+                        </p>
+
+                        <a href="{{ url_for('community') }}">
+                            View All Issues
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

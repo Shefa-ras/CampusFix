@@ -1,0 +1,510 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CampusFix | Account</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* =====================================
+           CAMPUSFIX AUTHENTICATION PAGE
+           CRIMSON ELEGANCE THEME
+        ===================================== */
+
+        /* AUTHENTICATION SECTION */
+
+        .auth-section {
+            min-height: 75vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px;
+            background: var(--background);
+        }
+
+        /* AUTHENTICATION CONTAINER */
+
+        .auth-container {
+            width: 100%;
+            max-width: 440px;
+            background: var(--white);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(52, 48, 54, 0.09);
+            border: 1px solid var(--border-color);
+        }
+
+        /* FORM HEADING */
+
+        .auth-container h1 {
+            text-align: center;
+            color: var(--espresso);
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            color: var(--muted);
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        /* LOGIN AND REGISTER FORMS */
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        /* FORM LABELS */
+
+        .auth-form label {
+            display: block;
+            color: var(--espresso);
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        /* INPUT FIELDS */
+
+        .auth-form input {
+            width: 100%;
+            padding: 13px 14px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            box-sizing: border-box;
+            background: var(--white);
+            color: var(--espresso);
+            transition: 0.25s ease;
+        }
+
+        .auth-form input::placeholder {
+            color: #A69BA0;
+        }
+
+        .auth-form input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(193, 18, 31, 0.10);
+        }
+
+        /* AUTHENTICATION BUTTON */
+
+        .auth-button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: var(--white);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .auth-button:hover {
+            background: #97101A;
+            box-shadow: 0 5px 15px rgba(193, 18, 31, 0.18);
+        }
+
+        .auth-button:active {
+            transform: scale(0.98);
+        }
+
+        /* LOGIN / REGISTER SWITCH */
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 25px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .auth-switch a {
+            color: var(--primary);
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .auth-switch a:hover {
+            color: #97101A;
+            text-decoration: underline;
+        }
+
+        /* REMEMBER ME AND FORGOT PASSWORD */
+
+        .auth-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            font-size: 13px;
+        }
+
+        .auth-options label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            font-weight: normal;
+            color: var(--muted);
+        }
+
+        .auth-options input {
+            width: auto;
+            margin: 0;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .auth-options a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .auth-options a:hover {
+            text-decoration: underline;
+        }
+
+        /* PASSWORD REQUIREMENTS */
+
+        .password-note {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: -14px;
+            margin-bottom: 18px;
+        }
+
+        /* LOGIN NAVIGATION BUTTON */
+
+        .nav-links .login-btn {
+            background: var(--primary);
+            color: var(--white);
+            padding: 11px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: 0.3s ease;
+        }
+
+        .nav-links .login-btn:hover {
+            background: #97101A;
+            color: var(--white);
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 500px) {
+
+            .auth-container {
+                padding: 28px 22px;
+            }
+
+            .auth-container h1 {
+                font-size: 25px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- =====================================
+         ORIGINAL CAMPUSFIX NAVBAR
+    ====================================== -->
+
+    <header class="navbar">
+
+        <a href="/" class="brand" aria-label="CampusFix Home">
+
+            <img src="{{ url_for('static', filename='images/campusfix-logo.svg') }}"
+                 alt="CampusFix – CSE Department"
+                 class="site-logo" />
+
+        </a>
+
+        <nav class="nav-links">
+
+            <a href="/">Home</a>
+
+            <a href="/#features">Features</a>
+
+            <a href="/#categories">Categories</a>
+
+            <a href="/health" class="nav-button">
+                System Status
+            </a>
+
+            <a href="/auth" class="login-btn">
+                ♙ &nbsp; Login
+            </a>
+
+        </nav>
+
+    </header>
+
+
+    <!-- =====================================
+         AUTHENTICATION SECTION
+    ====================================== -->
+
+    <main class="auth-section">
+
+        <div class="auth-container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+            <!-- LOGIN FORM -->
+
+            <form id="loginForm"
+                  class="auth-form active"
+                  action="/login"
+                  method="POST">
+                  <input type="hidden"
+       name="csrf_token"
+       value="{{ csrf_token() }}">
+
+                <h1>Welcome Back!</h1>
+
+                <p class="auth-subtitle">
+                    Login to your CampusFix account
+                </p>
+
+                <label for="loginEmail">
+                    University Email
+                </label>
+
+                <input type="email"
+                       id="loginEmail"
+                       name="email"
+                       placeholder="Enter your university email"
+                       required>
+
+                <label for="loginPassword">
+                    Password
+                </label>
+
+                <input type="password"
+                       id="loginPassword"
+                       name="password"
+                       placeholder="Enter your password"
+                       required>
+
+                <div class="auth-options">
+
+                    <label>
+                        <input type="checkbox" name="remember">
+                        Remember me
+                    </label>
+
+                    <a href="#" onclick="return false;">
+                        Forgot Password?
+                    </a>
+
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Login
+                </button>
+
+                <p class="auth-switch">
+                    Don't have an account?
+                    <a onclick="showRegister()">Register</a>
+                </p>
+
+            </form>
+
+
+            <!-- REGISTER FORM -->
+
+            <form id="registerForm"
+                  class="auth-form"
+                  action="/register"
+                  method="POST">
+                  <input type="hidden"
+       name="csrf_token"
+       value="{{ csrf_token() }}">
+
+                <h1>Create Account</h1>
+
+                <p class="auth-subtitle">
+                    Join CampusFix and report campus issues
+                </p>
+
+                <label for="fullName">
+                    Full Name
+                </label>
+
+                <input type="text"
+                       id="fullName"
+                       name="full_name"
+                       placeholder="Enter your full name"
+                       required>
+
+                <label for="studentId">
+                    Student ID
+                </label>
+
+                <input type="text"
+                       id="studentId"
+                       name="student_id"
+                       placeholder="Enter your student ID"
+                       required>
+
+                <label for="registerEmail">
+                    University Email
+                </label>
+
+                <input type="email"
+                       id="registerEmail"
+                       name="email"
+                       placeholder="Enter your university email"
+                       required>
+
+                <label for="registerPassword">
+                    Password
+                </label>
+
+                <input type="password"
+                       id="registerPassword"
+                       name="password"
+                       placeholder="Create a password"
+                       minlength="8"
+                       required>
+
+                <p class="password-note">
+                    Password must contain at least 8 characters.
+                </p>
+
+                <label for="confirmPassword">
+                    Confirm Password
+                </label>
+
+                <input type="password"
+                       id="confirmPassword"
+                       name="confirm_password"
+                       placeholder="Confirm your password"
+                       minlength="8"
+                       required>
+
+                <button type="submit" class="auth-button">
+                    Create Account
+                </button>
+
+                <p class="auth-switch">
+                    Already have an account?
+                    <a onclick="showLogin()">Login</a>
+                </p>
+
+            </form>
+
+        </div>
+
+    </main>
+
+
+    <!-- =====================================
+         ORIGINAL CAMPUSFIX FOOTER
+    ====================================== -->
+
+    <footer>
+
+        <div class="footer-brand">
+            CampusFix.
+        </div>
+
+        <p>
+            Smart CSE Department Issue Reporting System
+        </p>
+
+        <small>
+            Operating Systems Project · IIUC
+        </small>
+
+    </footer>
+
+
+    <!-- =====================================
+         PAGE SWITCHING AND VALIDATION
+    ====================================== -->
+
+    <script>
+
+        function showRegister() {
+
+            document.getElementById("loginForm")
+                .classList.remove("active");
+
+            document.getElementById("registerForm")
+                .classList.add("active");
+
+            window.scrollTo(0, 0);
+        }
+
+
+        function showLogin() {
+
+            document.getElementById("registerForm")
+                .classList.remove("active");
+
+            document.getElementById("loginForm")
+                .classList.add("active");
+
+            window.scrollTo(0, 0);
+        }
+
+
+        // Password confirmation validation
+
+        document.getElementById("registerForm")
+            .addEventListener("submit", function(event) {
+
+                const password =
+                    document.getElementById("registerPassword").value;
+
+                const confirmPassword =
+                    document.getElementById("confirmPassword").value;
+
+                if (password !== confirmPassword) {
+
+                    event.preventDefault();
+
+                    alert("Passwords do not match!");
+
+                }
+
+            });
+            if (
+    new URLSearchParams(window.location.search)
+        .get("form") === "register"
+) {
+    showRegister();
+}
+
+    </script>
+
+</body>
+</html>

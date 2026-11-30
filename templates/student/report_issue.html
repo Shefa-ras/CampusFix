@@ -1,0 +1,314 @@
+
+{% extends "student/base.html" %}
+
+{% block title %}Report an Issue{% endblock %}
+{% block page_name %}Report an Issue{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<section class="sp-page-intro report-page-intro">
+    <div>
+        <span class="sp-overline">
+            STUDENT SERVICES / ISSUE REPORTING
+        </span>
+
+        <h1>Report an Issue</h1>
+
+        <p>
+            Submit a maintenance, equipment or safety concern
+            within the IIUC CSE Department Building.
+        </p>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}"
+       class="sp-back-button">
+        Back to Dashboard
+    </a>
+</section>
+
+
+<!-- ISSUE REPORT FORM -->
+<section class="report-layout">
+
+    <div class="report-card">
+
+        <div class="report-card-header">
+
+            <div class="report-header-icon">
+                <svg class="sp-icon" aria-hidden="true">
+                    <use href="#i-plus"></use>
+                </svg>
+            </div>
+
+            <div>
+                <h2>Issue Information</h2>
+                <p>
+                    Fields marked with
+                    <span class="report-required">*</span>
+                    are required.
+                </p>
+            </div>
+
+        </div>
+
+
+        <form
+            method="POST"
+            action="{{ url_for('report_issue') }}"
+            class="report-form"
+        >
+
+            <!-- CSRF PROTECTION -->
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+
+            <!-- ISSUE TITLE -->
+            <div class="report-field">
+
+                <label for="issue-title">
+                    Issue Title
+                    <span class="report-required">*</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="issue-title"
+                    name="title"
+                    minlength="8"
+                    maxlength="120"
+                    placeholder="e.g. Ceiling fan not working"
+                    value="{{ form_data.get('title', '') }}"
+                    required
+                >
+
+                <small>
+                    Use a short and descriptive title.
+                </small>
+
+            </div>
+
+
+            <!-- CATEGORY AND FLOOR -->
+            <div class="report-form-row">
+
+                <div class="report-field">
+
+                    <label for="issue-category">
+                        Issue Category
+                        <span class="report-required">*</span>
+                    </label>
+
+                    <select
+                        id="issue-category"
+                        name="category"
+                        required
+                    >
+
+                        <option value="">
+                            Select a category
+                        </option>
+
+                        {% for category in categories %}
+
+                        <option
+                            value="{{ category }}"
+                            {% if form_data.get('category') == category %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ category }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="report-field">
+
+                    <label for="issue-floor">
+                        Floor
+                        <span class="report-required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="issue-floor"
+                        name="floor"
+                        maxlength="40"
+                        placeholder="e.g. 3rd Floor"
+                        value="{{ form_data.get('floor', '') }}"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <!-- ROOM / LOCATION -->
+            <div class="report-field">
+
+                <label for="issue-room">
+                    Room / Exact Location
+                    <span class="report-required">*</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="issue-room"
+                    name="room"
+                    maxlength="60"
+                    placeholder="e.g. Computer Lab or Room Number"
+                    value="{{ form_data.get('room', '') }}"
+                    required
+                >
+
+                <small>
+                    Mention the room number or another clear location.
+                </small>
+
+            </div>
+
+
+            <!-- SEVERITY -->
+            <div class="report-field">
+
+                <label for="issue-severity">
+                    Severity Level
+                    <span class="report-required">*</span>
+                </label>
+
+                <select
+                    id="issue-severity"
+                    name="severity"
+                    required
+                >
+
+                    <option value="">
+                        Select how serious the issue is
+                    </option>
+
+                    {% set selected_severity =
+                        form_data.get('severity', '') %}
+
+                    <option value="1"
+                        {% if selected_severity == '1' %}
+                            selected
+                        {% endif %}
+                    >
+                        Very Low — Minor inconvenience
+                    </option>
+
+                    <option value="2"
+                        {% if selected_severity == '2' %}
+                            selected
+                        {% endif %}
+                    >
+                        Low — Limited impact
+                    </option>
+
+                    <option value="3"
+                        {% if selected_severity == '3' %}
+                            selected
+                        {% endif %}
+                    >
+                        Moderate — Affects normal use
+                    </option>
+
+                    <option value="4"
+                        {% if selected_severity == '4' %}
+                            selected
+                        {% endif %}
+                    >
+                        High — Major disruption
+                    </option>
+
+                    <option value="5"
+                        {% if selected_severity == '5' %}
+                            selected
+                        {% endif %}
+                    >
+                        Critical — Severe impact
+                    </option>
+
+                </select>
+
+                <small>
+                    Choose the level that best describes
+                    the impact on students.
+                </small>
+
+            </div>
+
+
+            <!-- DESCRIPTION -->
+            <div class="report-field">
+
+                <label for="issue-description">
+                    Description
+                    <span class="report-required">*</span>
+                </label>
+
+                <textarea
+                    id="issue-description"
+                    name="description"
+                    rows="6"
+                    minlength="20"
+                    maxlength="2000"
+                    placeholder="Explain the problem, when you noticed it and how it affects students..."
+                    required
+                >{{ form_data.get('description', '') }}</textarea>
+
+                <small>
+                    Minimum 20 characters. Provide enough
+                    information for the department to understand the issue.
+                </small>
+
+            </div>
+
+
+            <!-- SAFETY MESSAGE -->
+            <p class="report-emergency-note">
+                For immediate safety hazards, contact campus security
+                or emergency services directly.
+            </p>
+
+
+            <!-- FORM ACTIONS -->
+            <div class="report-form-actions">
+
+                <a
+                    href="{{ url_for('dashboard') }}"
+                    class="report-cancel-button"
+                >
+                    Cancel
+                </a>
+
+                <button
+                    type="submit"
+                    class="report-submit-button"
+                >
+                    Submit Report
+
+                    <svg class="sp-icon" aria-hidden="true">
+                        <use href="#i-arrow"></use>
+                    </svg>
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

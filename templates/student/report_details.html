@@ -1,0 +1,93 @@
+{% extends "student/base.html" %} {% block title %}Report #{{ issue['id'] }}{%
+endblock %} {% block page_name %}Report Details{% endblock %} {% block content
+%}
+
+<section class="sp-page-intro">
+  <div>
+    <span class="sp-overline">
+      MY REPORTS / ISSUE #{{ "%04d"|format(issue['id']) }}
+    </span>
+
+    <h1>Report Details</h1>
+
+    <p>View the information and current status of your issue.</p>
+  </div>
+
+  <a href="{{ url_for('my_reports') }}" class="sp-back-button">
+    Back to My Reports
+  </a>
+</section>
+
+{% set status_class = { 'Submitted': 'submitted', 'Under Review': 'review', 'In
+Progress': 'progress', 'Resolved': 'resolved' }.get(issue['status'],
+'submitted') %}
+
+<section class="mr-details-card">
+  <div class="mr-details-heading">
+    <div>
+      <span class="mr-issue-id"> ISSUE #{{ "%04d"|format(issue['id']) }} </span>
+
+      <h2>{{ issue['title'] }}</h2>
+
+      <p>Submitted on {{ issue['created_at'][:16] }} UTC</p>
+    </div>
+
+    <span class="mr-status {{ status_class }}"> {{ issue['status'] }} </span>
+  </div>
+
+  <div class="mr-details-grid">
+    <div>
+      <span>Category</span>
+      <strong>{{ issue['category'] }}</strong>
+    </div>
+
+    <div>
+      <span>Floor</span>
+      <strong>{{ issue['floor'] }}</strong>
+    </div>
+
+    <div>
+      <span>Room / Location</span>
+      <strong>{{ issue['room'] }}</strong>
+    </div>
+
+    <div>
+      <span>Reported Severity</span>
+      <strong>{{ issue['severity'] }} / 5</strong>
+    </div>
+  </div>
+
+  <div class="mr-description">
+    <h3>Issue Description</h3>
+
+    <p>{{ issue['description'] }}</p>
+  </div>
+
+  <div class="mr-tracking">
+    <h3>Current Progress</h3>
+
+    <div class="mr-tracking-content">
+      <span class="mr-status {{ status_class }}"> {{ issue['status'] }} </span>
+
+      {% if issue['status'] == 'Submitted' %}
+      <p>Your report was received and is awaiting department review.</p>
+      {% elif issue['status'] == 'Under Review' %}
+      <p>Your report is currently being reviewed.</p>
+      {% elif issue['status'] == 'In Progress' %}
+      <p>Your issue is being addressed.</p>
+      {% elif issue['status'] == 'Resolved' %}
+      <p>Your issue has been marked as resolved.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="mr-details-footer">
+    <span> Last record update: {{ issue['updated_at'][:16] }} UTC </span>
+
+    <a href="{{ url_for('my_reports') }}" class="mr-view-link">
+      Return to My Reports
+    </a>
+  </div>
+</section>
+
+{% endblock %}

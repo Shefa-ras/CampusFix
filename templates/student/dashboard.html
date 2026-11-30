@@ -1,0 +1,468 @@
+
+{% extends "student/base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_name %}Dashboard Overview{% endblock %}
+
+{% block content %}
+
+<!-- PAGE INTRO -->
+<section class="sp-page-intro">
+    <div>
+        <span class="sp-overline">STUDENT WORKSPACE</span>
+        <h1>Dashboard Overview</h1>
+        <p>Everything you need to manage CSE building issues.</p>
+    </div>
+
+    <div class="sp-role-pill">
+        <span class="sp-online-dot"></span>
+        Student Account
+    </div>
+</section>
+
+
+<!-- HERO -->
+<section class="sp-hero">
+
+    <div class="sp-hero-copy">
+
+        <span class="sp-hero-tag">
+            YOUR CAMPUS · YOUR VOICE
+        </span>
+
+        <h2>
+            Welcome back,<br>
+            {{ current_user.full_name }}!
+        </h2>
+
+        <p>
+            Report campus issues, support community concerns
+            and track resolution progress — all from one
+            dedicated student workspace.
+        </p>
+
+        <a href="{{ url_for('report_issue') }}"
+           class="sp-hero-button">
+
+            Explore Issue Reporting
+
+            <svg class="sp-icon">
+                <use href="#i-arrow"/>
+            </svg>
+
+        </a>
+
+    </div>
+
+    <div class="sp-hero-decoration" aria-hidden="true">
+        <div class="sp-hero-ring">
+            <svg class="sp-icon">
+                <use href="#i-home"/>
+            </svg>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- LIVE STATISTICS -->
+<section class="sp-section">
+
+    <div class="sp-section-heading">
+
+        <div>
+            <span class="sp-overline">OVERVIEW</span>
+            <h2>Issue Statistics</h2>
+            <p>Your reporting activity at a glance</p>
+        </div>
+
+        <span class="sp-subtle-note">
+            Live database statistics
+        </span>
+
+    </div>
+
+
+    <div class="sp-stats">
+
+        <!-- TOTAL REPORTS -->
+        <article class="sp-stat">
+
+            <div class="sp-stat-icon red">
+                <svg class="sp-icon">
+                    <use href="#i-file"/>
+                </svg>
+            </div>
+
+            <span>Total Reports</span>
+
+            <strong>{{ stats.total or 0 }}</strong>
+
+            <small>Issues submitted by you</small>
+
+        </article>
+
+
+        <!-- IN PROGRESS -->
+        <article class="sp-stat">
+
+            <div class="sp-stat-icon amber">
+                <svg class="sp-icon">
+                    <use href="#i-clock"/>
+                </svg>
+            </div>
+
+            <span>In Progress</span>
+
+            <strong>{{ stats.in_progress or 0 }}</strong>
+
+            <small>Currently being addressed</small>
+
+        </article>
+
+
+        <!-- RESOLVED -->
+        <article class="sp-stat">
+
+            <div class="sp-stat-icon green">
+                <svg class="sp-icon">
+                    <use href="#i-check"/>
+                </svg>
+            </div>
+
+            <span>Resolved</span>
+
+            <strong>{{ stats.resolved or 0 }}</strong>
+
+            <small>Successfully resolved</small>
+
+        </article>
+
+
+        <!-- ISSUES SUPPORTED -->
+        <article class="sp-stat">
+
+            <div class="sp-stat-icon purple">
+                <svg class="sp-icon">
+                    <use href="#i-users"/>
+                </svg>
+            </div>
+
+            <span>Issues Supported</span>
+
+            <strong>{{ issues_supported or 0 }}</strong>
+
+            <small>Your community votes</small>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<!-- STUDENT SERVICES -->
+<section class="sp-section">
+
+    <div class="sp-section-heading">
+
+        <div>
+            <span class="sp-overline">STUDENT SERVICES</span>
+            <h2>What would you like to do?</h2>
+            <p>Select a service to open its dedicated page.</p>
+        </div>
+
+    </div>
+
+
+    <div class="sp-feature-grid">
+
+        {% set features = [
+
+            (
+                'report-issue',
+                'i-plus',
+                'Report an Issue',
+                'Report a problem by selecting its category, floor, room and severity.',
+                'Open Reporting'
+            ),
+
+            (
+                'my-reports',
+                'i-file',
+                'My Reports',
+                'View your submitted issues and monitor their resolution progress.',
+                'View Reports'
+            ),
+
+            (
+                'community',
+                'i-users',
+                'Community Issues',
+                'Explore existing issues and support important reports through voting.',
+                'Explore Issues'
+            ),
+
+            (
+                'notifications',
+                'i-bell',
+                'Notifications',
+                'Stay informed about department reviews and status changes.',
+                'View Updates'
+            ),
+
+            (
+                'profile',
+                'i-user',
+                'My Profile',
+                'Access your student account information and personal details.',
+                'View Profile'
+            )
+
+        ] %}
+
+
+        {% for slug, icon, title, description, action in features %}
+
+        <a href="{{
+            url_for('report_issue') if slug == 'report-issue'
+            else url_for('my_reports') if slug == 'my-reports'
+            else url_for('student_page', slug=slug)
+        }}"
+           class="sp-feature-card">
+
+            <div class="sp-feature-top">
+
+                <span class="sp-feature-icon">
+                    <svg class="sp-icon">
+                        <use href="#{{ icon }}"/>
+                    </svg>
+                </span>
+
+                <span class="sp-feature-arrow">
+                    <svg class="sp-icon">
+                        <use href="#i-arrow"/>
+                    </svg>
+                </span>
+
+            </div>
+
+            <h3>{{ title }}</h3>
+
+            <p>{{ description }}</p>
+
+            <span class="sp-feature-action">
+
+                {{ action }}
+
+                <svg class="sp-icon">
+                    <use href="#i-arrow"/>
+                </svg>
+
+            </span>
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- RECENT REPORTS AND RESOLUTION PROCESS -->
+<div class="sp-bottom-grid">
+
+
+    <!-- RECENT REPORTS -->
+    <section class="sp-panel">
+
+        <div class="sp-panel-heading">
+
+            <h2>Recent Reports</h2>
+
+            <span>MY ACTIVITY</span>
+
+        </div>
+
+
+        {% if recent_issues %}
+
+            <div class="sp-recent-reports">
+
+                {% for issue in recent_issues %}
+
+                    <div class="sp-recent-report-item"
+                         style="padding: 15px 0; border-bottom: 1px solid #eee;">
+
+                        <div style="display:flex;
+                                    justify-content:space-between;
+                                    align-items:flex-start;
+                                    gap:10px;">
+
+                            <div style="flex:1;">
+
+                                <strong>
+                                    #{{ issue.id }} — {{ issue.title }}
+                                </strong>
+
+                                <p style="margin:6px 0;
+                                          font-size:12px;
+                                          color:#777;">
+
+                                    {{ issue.category }}
+
+                                    · Priority: {{ issue.priority_score }}
+
+                                </p>
+
+                                <small style="color:#999;">
+
+                                    {{ issue.created_at }}
+
+                                </small>
+
+                            </div>
+
+
+                            <span class="admin-status
+                                {% if issue.status == 'Resolved' %}
+                                    status-resolved
+                                {% elif issue.status == 'In Progress' %}
+                                    status-progress
+                                {% elif issue.status == 'Under Review' %}
+                                    status-review
+                                {% else %}
+                                    status-submitted
+                                {% endif %}">
+
+                                {{ issue.status }}
+
+                            </span>
+
+                        </div>
+
+
+                        <a href="{{ url_for(
+                            'report_details',
+                            issue_id=issue.id
+                        ) }}"
+                           style="display:inline-block;
+                                  margin-top:10px;
+                                  font-size:12px;
+                                  color:#C1121F;
+                                  text-decoration:none;
+                                  font-weight:700;">
+
+                            View Details →
+
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <a href="{{ url_for('my_reports') }}"
+               style="display:inline-block;
+                      margin-top:16px;
+                      color:#C1121F;
+                      text-decoration:none;
+                      font-weight:700;
+                      font-size:13px;">
+
+                View All Reports →
+
+            </a>
+
+
+        {% else %}
+
+            <div class="sp-empty">
+
+                <div class="sp-empty-icon">
+                    <svg class="sp-icon">
+                        <use href="#i-file"/>
+                    </svg>
+                </div>
+
+                <h3>No reports available yet</h3>
+
+                <p>
+                    Your latest submitted reports and their
+                    progress will appear here.
+                </p>
+
+                <a href="{{ url_for('report_issue') }}"
+                   class="sp-hero-button"
+                   style="display:inline-flex; margin-top:12px;">
+
+                    Report Your First Issue
+
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- RESOLUTION PROCESS -->
+    <section class="sp-panel">
+
+        <div class="sp-panel-heading">
+
+            <h2>Resolution Process</h2>
+
+            <span>WORKFLOW</span>
+
+        </div>
+
+
+        <div class="sp-process">
+
+            <div>
+                <span>01</span>
+                <p>
+                    <strong>Submitted</strong>
+                    <small>Student reports the problem</small>
+                </p>
+            </div>
+
+
+            <div>
+                <span>02</span>
+                <p>
+                    <strong>Under Review</strong>
+                    <small>Admin evaluates the report</small>
+                </p>
+            </div>
+
+
+            <div>
+                <span>03</span>
+                <p>
+                    <strong>In Progress</strong>
+                    <small>Resolution work begins</small>
+                </p>
+            </div>
+
+
+            <div>
+                <span>04</span>
+                <p>
+                    <strong>Resolved</strong>
+                    <small>Issue successfully closed</small>
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

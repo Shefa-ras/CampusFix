@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>CampusFix | IIUC CSE Department</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <header class="navbar">
+      <a href="/" class="brand" aria-label="CampusFix Home">
+        <img
+          src="{{ url_for('static', filename='images/campusfix-logo.svg') }}"
+          alt="CampusFix – CSE Department"
+          class="site-logo"
+        />
+      </a>
+
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="#features">Features</a>
+        <a href="#categories">Categories</a>
+        <a href="/health" class="nav-button">System Status</a>
+       <a href="/auth" class="auth-button">login</a>
+       
+</a>
+      </nav>
+      
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-content">
+          <div class="eyebrow">IIUC · CSE DEPARTMENT</div>
+
+          <h1>
+            A Better Department
+            <span>Starts With Your Voice.</span>
+          </h1>
+
+          <p>
+            A smarter way to report, prioritize, and track maintenance problems
+            within the CSE Department Building.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#features" class="btn-primary"> Explore CampusFix </a>
+
+            <a href="#categories" class="btn-outline"> View Categories </a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="visual-label">CAMPUSFIX</div>
+          <div class="visual-icon">🏛️</div>
+          <h2>One Building.</h2>
+          <p>One Smart Solution.</p>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="section-heading">
+          <span class="section-tag">HOW IT WORKS</span>
+          <h2>Everything in One Place</h2>
+          <p>
+            A transparent reporting and resolution process for our CSE
+            Department.
+          </p>
+        </div>
+
+        <div class="card-grid">
+          <article class="card">
+            <div class="card-icon">📝</div>
+            <h3>Report an Issue</h3>
+            <p>
+              Submit maintenance problems with their category, location,
+              severity, and description.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">📈</div>
+            <h3>Smart Prioritization</h3>
+            <p>
+              Important problems are ranked using severity and student votes.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">✅</div>
+            <h3>Track Resolution</h3>
+            <p>
+              Follow the progress of an issue from submission to resolution.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="categories">
+        <div class="section-heading">
+          <span class="section-tag">MAINTENANCE</span>
+          <h2>What Can You Report?</h2>
+          <p>Issues affecting facilities within the CSE Department Building.</p>
+        </div>
+
+        <div class="card-grid">
+          <article class="card">
+            <div class="card-icon">💡</div>
+            <h3>Electrical Problems</h3>
+            <p>Lights, fans, sockets and electricity.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">💻</div>
+            <h3>Computer Labs</h3>
+            <p>Computers and laboratory equipment.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">🌐</div>
+            <h3>Network Issues</h3>
+            <p>Wi-Fi and internet connectivity.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">🪑</div>
+            <h3>Classroom Facilities</h3>
+            <p>Furniture, projectors and whiteboards.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">🚰</div>
+            <h3>Water and Plumbing</h3>
+            <p>Washrooms, leakage and water supply.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">🔧</div>
+            <h3>Other Issues</h3>
+            <p>Other department maintenance problems.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-brand">CampusFix.</div>
+      <p>Smart CSE Department Issue Reporting System</p>
+      <small> Operating Systems Project · IIUC </small>
+    </footer>
+  </body>
+</html>

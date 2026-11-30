@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Student | CampusFix</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        .edit-card {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .edit-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .edit-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .edit-field label {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .edit-field input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid var(--admin-border);
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        .edit-field input:focus {
+            outline: none;
+            border-color: var(--admin-primary);
+        }
+
+        .edit-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .edit-cancel {
+            display: inline-block;
+            padding: 11px 18px;
+            border-radius: 8px;
+            background: #eee;
+            color: #343036;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .edit-note {
+            padding: 13px;
+            background: #F7EFF1;
+            border-radius: 8px;
+            color: var(--admin-muted);
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        @media(max-width: 600px) {
+            .edit-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="admin-body">
+
+<div class="admin-layout">
+
+    <aside class="admin-sidebar">
+
+        <div class="admin-brand">
+            Campus<span>Fix</span>
+        </div>
+
+        <nav class="admin-nav">
+            <a href="{{ url_for('admin_dashboard') }}">◈ Dashboard</a>
+            <a href="{{ url_for('admin_issues') }}">▣ All Issues</a>
+            <a href="{{ url_for('admin_students') }}" class="active">♙ Students</a>
+        </nav>
+
+        <div style="margin-top:40px;">
+            <form method="POST" action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        style="background:none;border:none;color:#E8DDE0;
+                        cursor:pointer;font-size:15px;">
+                    ↪ Logout
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <main class="admin-main">
+
+        <a href="{{ url_for(
+            'admin_student_details',
+            student_id=student.id
+        ) }}" class="back-btn"
+           style="color:var(--admin-primary);text-decoration:none;">
+            ← Back to Student Profile
+        </a>
+
+        <header class="admin-topbar">
+            <div>
+                <h1>Edit Student</h1>
+                <p class="admin-subtitle">
+                    Update student information.
+                </p>
+            </div>
+
+            <strong>Administrator</strong>
+        </header>
+
+        <section class="admin-card edit-card">
+
+            <h2>Student Information</h2>
+
+            <div class="edit-note">
+                Student ID cannot be changed from this form.
+                Existing reports and voting records will remain unchanged.
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for(
+                      'admin_edit_student',
+                      student_id=student.id
+                  ) }}"
+                  class="admin-form">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="edit-grid">
+
+                    <div class="edit-field">
+                        <label>Full Name</label>
+                        <input type="text"
+                               name="full_name"
+                               maxlength="150"
+                               value="{{ student.full_name }}"
+                               required>
+                    </div>
+
+                    <div class="edit-field">
+                        <label>Student ID (Read Only)</label>
+                        <input type="text"
+                               value="{{ student.student_id }}"
+                               readonly>
+                    </div>
+
+                    <div class="edit-field">
+                        <label>Email Address</label>
+                        <input type="email"
+                               name="email"
+                               maxlength="254"
+                               value="{{ student.email }}"
+                               required>
+                    </div>
+
+                    <div class="edit-field">
+                        <label>Phone Number</label>
+                        <input type="text"
+                               name="phone_number"
+                               maxlength="30"
+                               value="{{ student.phone_number or '' }}">
+                    </div>
+
+                    <div class="edit-field">
+                        <label>Department</label>
+                        <input type="text"
+                               name="department"
+                               maxlength="150"
+                               value="{{ student.department or '' }}">
+                    </div>
+
+                    <div class="edit-field">
+                        <label>Academic Session</label>
+                        <input type="text"
+                               name="academic_session"
+                               value="{{ student.academic_session or '' }}">
+                    </div>
+
+                    <div class="edit-field">
+                        <label>Semester</label>
+                        <input type="text"
+                               name="semester"
+                               value="{{ student.semester or '' }}">
+                    </div>
+
+                </div>
+
+                <div class="edit-actions">
+
+                    <button type="submit" class="admin-btn">
+                        Save Changes
+                    </button>
+
+                    <a href="{{ url_for(
+                        'admin_student_details',
+                        student_id=student.id
+                    ) }}" class="edit-cancel">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

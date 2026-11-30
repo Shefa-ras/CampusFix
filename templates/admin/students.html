@@ -1,0 +1,477 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Management | CampusFix</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        .student-heading {
+            margin-bottom: 25px;
+        }
+
+        .student-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .student-summary-card {
+            background: var(--admin-white);
+            border: 1px solid var(--admin-border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--admin-shadow);
+        }
+
+        .student-summary-card h3 {
+            font-size: 13px;
+            color: var(--admin-muted);
+            margin: 0 0 10px;
+        }
+
+        .student-summary-card strong {
+            font-size: 26px;
+            color: var(--admin-primary);
+        }
+
+        .student-toolbar {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .student-toolbar input {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px;
+            border: 1px solid var(--admin-border);
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        .student-toolbar select {
+            padding: 12px;
+            border: 1px solid var(--admin-border);
+            border-radius: 8px;
+            background: white;
+            font: inherit;
+        }
+
+        .student-avatar {
+            display: inline-flex;
+            width: 35px;
+            height: 35px;
+            align-items: center;
+            justify-content: center;
+            background: #F7EFF1;
+            color: var(--admin-primary);
+            border-radius: 50%;
+            font-weight: 700;
+            margin-right: 8px;
+        }
+
+        .student-name {
+            font-weight: 700;
+        }
+
+        .student-email {
+            color: var(--admin-muted);
+            font-size: 12px;
+        }
+
+        .student-count {
+            color: var(--admin-muted);
+            font-size: 13px;
+        }
+
+        .student-reset {
+            background: #eee;
+            color: #343036;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        @media(max-width: 700px) {
+            .student-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="admin-body">
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="admin-sidebar">
+
+        <div class="admin-brand">
+            Campus<span>Fix</span>
+        </div>
+
+        <nav class="admin-nav">
+
+            <a href="{{ url_for('admin_dashboard') }}">
+                ◈ Dashboard
+            </a>
+
+            <a href="{{ url_for('admin_issues') }}">
+                ▣ All Issues
+            </a>
+
+            <a href="{{ url_for('admin_students') }}"
+               class="active">
+                ♙ Students
+            </a>
+
+        </nav>
+
+        <div style="margin-top:40px;">
+
+            <form method="POST" action="{{ url_for('logout') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        style="background:none;
+                               border:none;
+                               color:#E8DDE0;
+                               font-size:15px;
+                               cursor:pointer;">
+                    ↪ Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+
+            <div class="student-heading">
+
+                <h1>Student Management</h1>
+
+                <p class="admin-subtitle">
+                    View and monitor registered CampusFix students.
+                </p>
+
+            </div>
+
+            <strong>Administrator</strong>
+
+        </header>
+
+
+        <!-- SUMMARY -->
+
+        <section class="student-summary">
+
+            <div class="student-summary-card">
+                <h3>Total Registered Students</h3>
+                <strong>{{ students|length }}</strong>
+            </div>
+
+            <div class="student-summary-card">
+                <h3>Academic Sessions</h3>
+                <strong id="sessionCount">0</strong>
+            </div>
+
+            <div class="student-summary-card">
+                <h3>Displayed Students</h3>
+                <strong id="visibleCount">{{ students|length }}</strong>
+            </div>
+
+        </section>
+
+
+        <!-- STUDENT TABLE -->
+
+        <section class="admin-card">
+
+            <h2>Registered Students</h2>
+
+            <div class="student-toolbar">
+
+                <input
+                    type="search"
+                    id="studentSearch"
+                    placeholder="Search name, ID or email..."
+                >
+
+                <select id="sessionFilter">
+
+                    <option value="">All Sessions</option>
+
+                    {% for session in students|map(attribute='academic_session')|select|unique|sort %}
+                    <option value="{{ session|lower }}">
+                        {{ session }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+
+                <button class="student-reset"
+                        type="button"
+                        onclick="resetStudentFilters()">
+                    Reset
+                </button>
+
+            </div>
+
+
+            <p class="student-count">
+                Showing <strong id="resultCount">{{ students|length }}</strong>
+                students
+            </p>
+
+
+            <div class="admin-table-wrapper">
+
+                <table class="admin-table" id="studentTable">
+
+                    <thead>
+
+                        <tr>
+                            <th>Student</th>
+<th>Student ID</th>
+<th>Department</th>
+<th>Session</th>
+<th>Semester</th>
+<th>Registered Date</th>
+<th>Account Status</th>
+<th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="studentTableBody">
+
+                        {% for student in students %}
+
+                        <tr class="student-row"
+                            data-name="{{ student.full_name|lower }}"
+                            data-id="{{ student.student_id|lower }}"
+                            data-email="{{ student.email|lower }}"
+                            data-session="{{ (student.academic_session or '')|lower }}">
+
+                            <td>
+
+                                <div style="display:flex;align-items:center;">
+
+                                    <span class="student-avatar">
+                                        {{ student.full_name[0]|upper }}
+                                    </span>
+
+                                    <div>
+
+                                        <div class="student-name">
+    <a href="{{ url_for(
+        'admin_student_details',
+        student_id=student.id
+    ) }}"
+       style="color:inherit;text-decoration:none;">
+
+        {{ student.full_name }}
+
+    </a>
+</div>
+                                        <div class="student-email">
+                                            {{ student.email }}
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>{{ student.student_id }}</td>
+
+                            <td>{{ student.department or 'Not provided' }}</td>
+
+                            <td>{{ student.academic_session or 'Not provided' }}</td>
+
+                            <td>{{ student.semester or 'Not provided' }}</td>
+
+                            <td>{{ student.created_at or 'N/A' }}</td>
+
+<td>
+    {% if student.is_active %}
+        <span class="admin-status status-resolved">
+            Active
+        </span>
+    {% else %}
+        <span class="admin-status status-submitted">
+            Inactive
+        </span>
+    {% endif %}
+</td>
+
+<td>
+    <form method="POST"
+          action="{{ url_for(
+              'admin_toggle_student_status',
+              student_id=student.id
+          ) }}"
+          onsubmit="return confirm(
+              'Are you sure you want to change this student account status?'
+          );">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        {% if student.is_active %}
+
+            <button type="submit"
+                    class="admin-btn"
+                    style="background:#97101A;padding:8px 12px;">
+                Deactivate
+            </button>
+
+        {% else %}
+
+            <button type="submit"
+                    class="admin-btn"
+                    style="background:#4B8B38;padding:8px 12px;">
+                Reactivate
+            </button>
+
+        {% endif %}
+
+    </form>
+</td>
+
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="8" style="text-align:center;padding:30px;">
+                                No registered students found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+                <div id="noStudents"
+                     style="display:none;text-align:center;padding:30px;color:var(--admin-muted);">
+
+                    No matching students found.
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- STUDENT SEARCH AND FILTER -->
+
+<script>
+
+const studentSearch = document.getElementById("studentSearch");
+const sessionFilter = document.getElementById("sessionFilter");
+const studentBody = document.getElementById("studentTableBody");
+
+function filterStudents() {
+
+    const search = studentSearch.value.toLowerCase().trim();
+    const session = sessionFilter.value;
+
+    const rows = Array.from(
+        studentBody.querySelectorAll(".student-row")
+    );
+
+    let visible = 0;
+
+    rows.forEach(row => {
+
+        const matchesSearch =
+            row.dataset.name.includes(search) ||
+            row.dataset.id.includes(search) ||
+            row.dataset.email.includes(search);
+
+        const matchesSession =
+            !session || row.dataset.session === session;
+
+        const show = matchesSearch && matchesSession;
+
+        row.style.display = show ? "" : "none";
+
+        if (show) visible++;
+
+    });
+
+    document.getElementById("visibleCount").textContent = visible;
+
+    document.getElementById("resultCount").textContent = visible;
+
+    document.getElementById("noStudents").style.display =
+        visible === 0 && rows.length > 0 ? "block" : "none";
+
+    document.getElementById("studentTable").style.display =
+        visible === 0 && rows.length > 0 ? "none" : "table";
+
+}
+
+function resetStudentFilters() {
+
+    studentSearch.value = "";
+    sessionFilter.value = "";
+
+    filterStudents();
+
+}
+
+studentSearch.addEventListener("input", filterStudents);
+sessionFilter.addEventListener("change", filterStudents);
+
+
+// Count distinct academic sessions
+
+const sessions = new Set(
+    Array.from(studentBody.querySelectorAll(".student-row"))
+        .map(row => row.dataset.session)
+        .filter(value => value)
+);
+
+document.getElementById("sessionCount").textContent = sessions.size;
+
+</script>
+
+</body>
+</html>

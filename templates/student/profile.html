@@ -1,0 +1,555 @@
+
+{% extends "student/base.html" %}
+
+{% block title %}My Profile{% endblock %}
+{% block page_name %}My Profile{% endblock %}
+
+{% block content %}
+
+<style>
+.profile-page {
+    max-width: 1100px;
+    margin: auto;
+    color: #252525;
+}
+
+.profile-heading {
+    margin-bottom: 25px;
+}
+
+.profile-heading h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.profile-heading p {
+    color: #777;
+}
+
+.profile-card {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 14px;
+    padding: 26px;
+    margin-bottom: 24px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.035);
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+}
+
+.profile-avatar {
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #f4e5e6;
+    background: #f7eeee;
+}
+
+.profile-avatar-placeholder {
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    background: #f5e6e7;
+    color: #b51222;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 38px;
+    font-weight: bold;
+}
+
+.profile-user-info h2 {
+    margin: 0 0 7px;
+    font-size: 23px;
+}
+
+.profile-user-info p {
+    color: #777;
+    margin: 4px 0;
+}
+
+.profile-role {
+    display: inline-block;
+    padding: 6px 13px;
+    border-radius: 20px;
+    background: #f8e9ea;
+    color: #b51222;
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.profile-section-title {
+    font-size: 19px;
+    margin: 0 0 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #eee;
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.profile-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #555;
+}
+
+.profile-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 13px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+    background: #fff;
+}
+
+.profile-field input:focus {
+    border-color: #b51222;
+}
+
+.profile-field input:disabled {
+    background: #f7f7f7;
+    color: #555;
+    cursor: not-allowed;
+}
+
+.profile-button {
+    border: none;
+    border-radius: 7px;
+    padding: 11px 19px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.profile-primary {
+    background: #b51222;
+    color: white;
+}
+
+.profile-secondary {
+    background: #eee;
+    color: #333;
+}
+
+.profile-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+.profile-security-note {
+    color: #777;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.profile-picture-form {
+    margin-top: 18px;
+}
+
+.profile-picture-form input {
+    max-width: 260px;
+    margin-right: 8px;
+}
+
+.profile-picture-form button {
+    margin-top: 10px;
+}
+
+.profile-account-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+.profile-account-row:last-child {
+    border-bottom: none;
+}
+
+.profile-account-row span:first-child {
+    color: #777;
+}
+
+.profile-account-row span:last-child {
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+.profile-security-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 19px;
+    border-radius: 7px;
+    background: #b51222;
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.profile-security-button:hover {
+    background: #920d1b;
+    color: white;
+}
+
+@media(max-width: 650px) {
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-card {
+        padding: 19px;
+    }
+
+    .profile-heading h1 {
+        font-size: 23px;
+    }
+}
+</style>
+
+<div class="profile-page">
+
+    <section class="profile-heading">
+        <h1>My Profile</h1>
+        <p>Manage your personal information and account security.</p>
+    </section>
+
+    <!-- PROFILE OVERVIEW -->
+
+    <section class="profile-card">
+
+        <div class="profile-header">
+
+            {% if profile.profile_picture %}
+
+                <img
+                    class="profile-avatar"
+                    src="{{ url_for('static', filename='uploads/profiles/' ~ profile.profile_picture) }}"
+                    alt="Profile Picture"
+                >
+
+            {% else %}
+
+                <div class="profile-avatar-placeholder">
+                    {{ profile.full_name[0]|upper }}
+                </div>
+
+            {% endif %}
+
+            <div class="profile-user-info">
+
+                <h2>{{ profile.full_name }}</h2>
+
+                <p>{{ profile.email }}</p>
+
+                <p>Student ID: {{ profile.student_id or 'Not available' }}</p>
+
+                <span class="profile-role">STUDENT ACCOUNT</span>
+
+            </div>
+
+        </div>
+
+        
+<!-- PROFILE PICTURE UPLOAD -->
+
+<div class="profile-picture-form">
+
+    <label><strong>Update Profile Picture</strong></label>
+
+    <form
+        method="POST"
+        action="{{ url_for('upload_profile_picture') }}"
+        enctype="multipart/form-data"
+    >
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="profile-actions">
+
+            <input
+                type="file"
+                name="profile_picture"
+                accept=".png,.jpg,.jpeg,.webp"
+                required
+            >
+
+            <button type="submit"
+                    class="profile-button profile-primary">
+                Upload Picture
+            </button>
+
+            <a href="{{ url_for('change_password_page') }}"
+               class="profile-security-button">
+                Change Password
+            </a>
+
+        </div>
+
+    </form>
+
+    <p class="profile-security-note">
+        Accepted formats: JPG, JPEG, PNG and WEBP.
+        Maximum size: 2 MB.
+    </p>
+
+</div>
+
+
+    </section>
+
+
+    <!-- PERSONAL INFORMATION -->
+
+    <section class="profile-card">
+
+        <h2 class="profile-section-title">
+            Personal Information
+        </h2>
+
+        <form
+            method="POST"
+            action="{{ url_for('update_profile') }}"
+            id="profileForm"
+        >
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="profile-grid">
+
+                <div class="profile-field">
+                    <label>Full Name</label>
+
+                    <input
+                        type="text"
+                        name="full_name"
+                        value="{{ profile.full_name }}"
+                        maxlength="150"
+                        required
+                        disabled
+                    >
+                </div>
+
+                <div class="profile-field">
+                    <label>Email Address</label>
+
+                    <input
+                        type="email"
+                        name="email"
+                        value="{{ profile.email }}"
+                        maxlength="254"
+                        required
+                        disabled
+                    >
+                </div>
+
+                <div class="profile-field">
+                    <label>Student ID</label>
+
+                    <input
+                        type="text"
+                        value="{{ profile.student_id or '' }}"
+                        disabled
+                    >
+                </div>
+
+                <div class="profile-field">
+                    <label>Phone Number</label>
+
+                    <input
+                        type="tel"
+                        name="phone_number"
+                        value="{{ profile.phone_number or '' }}"
+                        maxlength="30"
+                        disabled
+                    >
+                </div>
+
+                <div class="profile-field">
+                    <label>Department</label>
+
+                    <input
+                        type="text"
+                        name="department"
+                        value="{{ profile.department or '' }}"
+                        maxlength="150"
+                        disabled
+                    >
+                </div>
+
+                <div class="profile-field">
+                    <label>Academic Session</label>
+
+                    <input
+                        type="text"
+                        name="academic_session"
+                        value="{{ profile.academic_session or '' }}"
+                        maxlength="30"
+                        disabled
+                    >
+                </div>
+
+                <div class="profile-field">
+                    <label>Current Semester</label>
+
+                    <input
+                        type="text"
+                        name="semester"
+                        value="{{ profile.semester or '' }}"
+                        maxlength="30"
+                        disabled
+                    >
+                </div>
+
+            </div>
+
+            <div class="profile-actions">
+
+                <button
+                    type="button"
+                    class="profile-button profile-primary"
+                    id="editProfileButton"
+                    onclick="enableProfileEditing()"
+                >
+                    Edit Information
+                </button>
+
+                <button
+                    type="submit"
+                    class="profile-button profile-primary"
+                    id="saveProfileButton"
+                    style="display:none;"
+                >
+                    Save Changes
+                </button>
+
+                <button
+                    type="button"
+                    class="profile-button profile-secondary"
+                    id="cancelProfileButton"
+                    style="display:none;"
+                    onclick="cancelProfileEditing()"
+                >
+                    Cancel
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- ACCOUNT INFORMATION -->
+
+    <section class="profile-card">
+
+        <h2 class="profile-section-title">
+            Account Information
+        </h2>
+
+        <div class="profile-account-row">
+            <span>Account ID</span>
+            <span>#{{ profile.id }}</span>
+        </div>
+
+        <div class="profile-account-row">
+            <span>Account Type</span>
+            <span>{{ profile.role|capitalize }}</span>
+        </div>
+
+        <div class="profile-account-row">
+            <span>Registration Date</span>
+            <span>{{ profile.created_at }}</span>
+        </div>
+
+    </section>
+
+
+    
+
+    <section class="profile-card">
+
+        <h2 class="profile-section-title">
+            Account Security
+        </h2>
+
+        <p class="profile-security-note">
+            Change your account password to keep your CampusFix account secure.
+        </p>
+
+        <form
+            method="POST"
+            action="{{ url_for('change_profile_password') }}"
+        > 
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="profile-grid">
+
+                <div class="profile-field">
+                    <label>Current Password</label>
+
+                    <input
+                        type="password"
+                        name="current_password"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+
+</div>
+
+
+<script>
+
+function enableProfileEditing() {
+
+    const form = document.getElementById("profileForm");
+
+    const inputs = form.querySelectorAll(
+        'input[name="full_name"], input[name="email"], input[name="phone_number"], input[name="department"], input[name="academic_session"], input[name="semester"]'
+    );
+
+    inputs.forEach(input => {
+        input.disabled = false;
+    });
+
+    document.getElementById("editProfileButton").style.display = "none";
+
+    document.getElementById("saveProfileButton").style.display = "inline-block";
+
+    document.getElementById("cancelProfileButton").style.display = "inline-block";
+}
+
+
+function cancelProfileEditing() {
+
+    window.location.reload();
+
+}
+
+</script>
+
+{% endblock %}

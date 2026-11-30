@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Profile | CampusFix</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: white;
+            border: 1px solid var(--admin-border);
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 24px;
+        }
+
+        .profile-avatar {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            background: #F7EFF1;
+            color: var(--admin-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: 800;
+            overflow: hidden;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .profile-item {
+            padding: 15px;
+            background: #F9F3F4;
+            border-radius: 9px;
+        }
+
+        .profile-item small {
+            color: var(--admin-muted);
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .profile-item strong {
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .profile-stat {
+            background: white;
+            border: 1px solid var(--admin-border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .profile-stat small {
+            color: var(--admin-muted);
+        }
+
+        .profile-stat h2 {
+            color: var(--admin-primary);
+            margin: 10px 0 0;
+            font-size: 28px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: var(--admin-primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media(max-width: 750px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body class="admin-body">
+
+<div class="admin-layout">
+
+    <aside class="admin-sidebar">
+
+        <div class="admin-brand">
+            Campus<span>Fix</span>
+        </div>
+
+        <nav class="admin-nav">
+
+            <a href="{{ url_for('admin_dashboard') }}">
+                ◈ Dashboard
+            </a>
+
+            <a href="{{ url_for('admin_issues') }}">
+                ▣ All Issues
+            </a>
+
+            <a href="{{ url_for('admin_students') }}" class="active">
+                ♙ Students
+            </a>
+
+        </nav>
+
+        <div style="margin-top:40px;">
+
+            <form method="POST" action="{{ url_for('logout') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        style="background:none;border:none;
+                        color:#E8DDE0;cursor:pointer;font-size:15px;">
+                    ↪ Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <main class="admin-main">
+
+        <a href="{{ url_for('admin_students') }}" class="back-btn">
+            ← Back to Students
+        </a>
+
+        <header class="admin-topbar">
+
+            <div>
+                <h1>Student Profile</h1>
+
+                <p class="admin-subtitle">
+                    Complete student information and activity.
+                </p>
+            </div>
+
+            <strong>Administrator</strong>
+
+        </header>
+
+
+        <!-- PROFILE HEADER -->
+
+        <section class="profile-header">
+
+            <div class="profile-avatar">
+
+                {% if student.profile_picture %}
+                    <img src="{{ url_for('static', filename=student.profile_picture) }}"
+                         alt="Student Profile">
+                {% else %}
+                    {{ student.full_name[0]|upper }}
+                {% endif %}
+
+            </div>
+
+            <div>
+
+                <h2 style="margin:0 0 8px;">
+                    {{ student.full_name }}
+                </h2>
+
+                <p style="color:var(--admin-muted);margin:0 0 8px;">
+                    {{ student.student_id }}
+                </p>
+
+                <span class="admin-status status-resolved">
+                    Registered Student
+                </span>
+
+            </div>
+
+        </section>
+
+<div style="margin-bottom:24px;">
+
+    <a href="{{ url_for(
+        'admin_edit_student',
+        student_id=student.id
+    ) }}" class="admin-btn">
+
+        ✎ Edit Student Profile
+
+    </a>
+
+</div>
+
+
+
+        <!-- ACTIVITY STATISTICS -->
+
+        <section class="profile-stats">
+
+            <div class="profile-stat">
+                <small>Total Issues</small>
+                <h2>{{ issue_stats.total_issues or 0 }}</h2>
+            </div>
+
+            <div class="profile-stat">
+                <small>Resolved Issues</small>
+                <h2>{{ issue_stats.resolved_issues or 0 }}</h2>
+            </div>
+
+            <div class="profile-stat">
+                <small>Pending Issues</small>
+                <h2>{{ issue_stats.pending_issues or 0 }}</h2>
+            </div>
+
+            <div class="profile-stat">
+                <small>Community Votes</small>
+                <h2>{{ total_votes }}</h2>
+            </div>
+
+        </section>
+
+
+        <!-- PERSONAL INFORMATION -->
+
+        <section class="admin-card">
+
+            <h2>Personal Information</h2>
+
+            <div class="profile-grid">
+
+                <div class="profile-item">
+                    <small>Full Name</small>
+                    <strong>{{ student.full_name }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Student ID</small>
+                    <strong>{{ student.student_id }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Email Address</small>
+                    <strong>{{ student.email }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Phone Number</small>
+                    <strong>{{ student.phone_number or 'Not provided' }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Department</small>
+                    <strong>{{ student.department or 'Not provided' }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Academic Session</small>
+                    <strong>{{ student.academic_session or 'Not provided' }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Semester</small>
+                    <strong>{{ student.semester or 'Not provided' }}</strong>
+                </div>
+
+                <div class="profile-item">
+                    <small>Registration Date</small>
+                    <strong>{{ student.created_at }}</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RECENT ISSUES -->
+
+        <section class="admin-card">
+
+            <h2>Recent Reported Issues</h2>
+
+            <div class="admin-table-wrapper">
+
+                <table class="admin-table">
+
+                    <thead>
+                        <tr>
+                            <th>Issue ID</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for issue in recent_issues %}
+
+                        <tr>
+                            <td>#{{ issue.id }}</td>
+                            <td>{{ issue.title }}</td>
+                            <td>{{ issue.category }}</td>
+                            <td>{{ issue.floor }} / {{ issue.room }}</td>
+                            <td>{{ issue.priority_score }}</td>
+                            <td>{{ issue.status }}</td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6" style="text-align:center;">
+                                No issues reported by this student.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

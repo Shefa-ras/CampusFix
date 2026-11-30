@@ -1,0 +1,863 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | CampusFix</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        /* Dashboard enhancements */
+
+        .dashboard-section-title {
+            font-size: 19px;
+            margin: 0 0 18px;
+        }
+
+        .dashboard-extra-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .dashboard-mini-card {
+            background: var(--admin-white);
+            border: 1px solid var(--admin-border);
+            border-radius: 13px;
+            padding: 20px;
+            box-shadow: var(--admin-shadow);
+        }
+
+        .dashboard-mini-card small {
+            color: var(--admin-muted);
+        }
+
+        .dashboard-mini-card h2 {
+            font-size: 27px;
+            margin: 10px 0 5px;
+            color: var(--admin-primary);
+        }
+
+        .dashboard-analytics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin-bottom: 25px;
+        }
+
+        .resolution-track {
+            height: 12px;
+            background: #E8DDE0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 18px 0;
+        }
+
+        .resolution-fill {
+            height: 100%;
+            background: #65A832;
+            border-radius: 20px;
+        }
+
+        .priority-item {
+            padding: 16px 0;
+            border-bottom: 1px solid var(--admin-border);
+        }
+
+        .priority-item:last-child {
+            border-bottom: none;
+        }
+
+        .priority-item h4 {
+            margin: 0 0 7px;
+            font-size: 14px;
+        }
+
+        .priority-meta {
+            color: var(--admin-muted);
+            font-size: 12px;
+        }
+
+        .priority-score {
+            color: var(--admin-primary);
+            font-weight: 800;
+        }
+
+        .safety-label {
+            display: inline-block;
+            background: #FCEBD7;
+            color: #89520B;
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .category-row {
+            margin-bottom: 20px;
+        }
+
+        .category-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .category-track {
+            height: 9px;
+            background: #F0E6E9;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .category-fill {
+            height: 100%;
+            background: var(--admin-primary);
+            border-radius: 20px;
+        }
+
+        .resolution-number {
+            font-size: 34px;
+            font-weight: 800;
+            color: #65A832;
+        }
+
+        .dashboard-link {
+            color: var(--admin-primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .dashboard-link:hover {
+            text-decoration: underline;
+        }
+
+        .dashboard-empty {
+            color: var(--admin-muted);
+            font-size: 13px;
+            padding: 15px 0;
+        }
+
+        @media(max-width: 1100px) {
+            .dashboard-extra-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 800px) {
+            .dashboard-analytics {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 500px) {
+            .dashboard-extra-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+</head>
+
+<body class="admin-body">
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="admin-sidebar">
+
+        <div class="admin-brand">
+            Campus<span>Fix</span>
+        </div>
+
+        <nav class="admin-nav">
+
+            <a href="{{ url_for('admin_dashboard') }}"
+               class="active">
+                ◈ Dashboard
+            </a>
+
+            <a href="{{ url_for('admin_issues') }}">
+                ▣ All Issues
+            </a>
+
+            <a href="{{ url_for('admin_students') }}">
+                ♙ Students
+            </a>
+
+<a href="{{ url_for('admin_reports') }}">
+    ◷ Reports & Analytics
+</a>
+
+
+            <a href="{{ url_for('admin_database') }}">
+                ▤ Database Overview
+            </a>
+
+        </nav>
+
+        <div style="margin-top:40px;">
+
+            <form method="POST"
+                  action="{{ url_for('logout') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        style="
+                            background:none;
+                            border:none;
+                            color:#E8DDE0;
+                            font-size:15px;
+                            cursor:pointer;
+                            padding:10px 0;
+                        ">
+                    ↪ Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+
+            <div>
+                <h1>Admin Dashboard</h1>
+
+                <p class="admin-subtitle">
+                    CampusFix – CSE Department Issue Management
+                </p>
+            </div>
+
+            <div>
+                <strong>Administrator</strong>
+            </div>
+
+        </header>
+
+
+        <!-- MAIN ISSUE STATISTICS -->
+
+        <section class="admin-stats">
+
+            <div class="admin-stat-card">
+                <h3>Total Issues</h3>
+                <div class="stat-number">
+                    {{ stats.total or 0 }}
+                </div>
+                <small>All reported issues</small>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>Submitted</h3>
+                <div class="stat-number">
+                    {{ stats.submitted or 0 }}
+                </div>
+                <small>Awaiting review</small>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>Under Review</h3>
+                <div class="stat-number">
+                    {{ stats.under_review or 0 }}
+                </div>
+                <small>Currently being reviewed</small>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>In Progress</h3>
+                <div class="stat-number">
+                    {{ stats.in_progress or 0 }}
+                </div>
+                <small>Resolution in progress</small>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>Resolved</h3>
+                <div class="stat-number">
+                    {{ stats.resolved or 0 }}
+                </div>
+                <small>Successfully completed</small>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>Safety-Flagged Issues</h3>
+                <div class="stat-number">
+                    {{ stats.urgent or 0 }}
+                </div>
+                <small>Submitted as safety concerns</small>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>Total Students</h3>
+                <div class="stat-number">
+                    {{ total_students or 0 }}
+                </div>
+                <small>Registered student accounts</small>
+            </div>
+
+            <div class="admin-stat-card">
+                <h3>Community Votes</h3>
+                <div class="stat-number">
+                    {{ total_votes or 0 }}
+                </div>
+                <small>Total valid votes</small>
+            </div>
+
+        </section>
+
+
+        <!-- STUDENT & PERFORMANCE STATISTICS -->
+
+        <h2 class="dashboard-section-title">
+            Student & Resolution Overview
+        </h2>
+
+        <section class="dashboard-extra-stats">
+
+            <div class="dashboard-mini-card">
+
+                <small>Active Students</small>
+
+                <h2>{{ student_stats.active or 0 }}</h2>
+
+                <small>Currently active accounts</small>
+
+            </div>
+
+            <div class="dashboard-mini-card">
+
+                <small>Inactive Students</small>
+
+                <h2>{{ student_stats.inactive or 0 }}</h2>
+
+                <small>Deactivated accounts</small>
+
+            </div>
+
+            <div class="dashboard-mini-card">
+
+                <small>Pending Issues</small>
+
+                <h2>{{ pending_issues or 0 }}</h2>
+
+                <small>Not yet resolved</small>
+
+            </div>
+
+            <div class="dashboard-mini-card">
+
+                <small>Total Issue Records</small>
+
+                <h2>{{ stats.total or 0 }}</h2>
+
+                <small>Recorded in the database</small>
+
+            </div>
+
+        </section>
+
+
+        <!-- ANALYTICS -->
+
+        <section class="dashboard-analytics">
+
+            <!-- RESOLUTION PERFORMANCE -->
+
+            <div class="admin-card">
+
+                <h2 class="dashboard-section-title">
+                    Resolution Performance
+                </h2>
+
+                <div class="resolution-number">
+                    {{ resolution_rate }}%
+                </div>
+
+                <p style="color:var(--admin-muted);font-size:13px;">
+                    Overall issue resolution rate
+                </p>
+
+                <div class="resolution-track">
+
+                    <div class="resolution-fill"
+                         style="width:{{ resolution_rate }}%;">
+                    </div>
+
+                </div>
+
+                <div style="display:flex;justify-content:space-between;
+                            font-size:13px;">
+
+                    <span>
+                        Resolved:
+                        <strong>{{ stats.resolved }}</strong>
+                    </span>
+
+                    <span>
+                        Pending:
+                        <strong>{{ pending_issues }}</strong>
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- CATEGORY ANALYTICS -->
+
+            <div class="admin-card">
+
+                <h2 class="dashboard-section-title">
+                    Issue Category Analytics
+                </h2>
+
+                {% set max_category = namespace(value=1) %}
+
+                {% for category in category_stats %}
+                    {% if category.total > max_category.value %}
+                        {% set max_category.value = category.total %}
+                    {% endif %}
+                {% endfor %}
+
+                {% for category in category_stats %}
+
+                    <div class="category-row">
+
+                        <div class="category-heading">
+
+                            <strong>{{ category.category }}</strong>
+
+                            <span>
+    {{ category.total }} issues
+    ({{ ((category.total / stats.total * 100)|round(1)) if stats.total else 0 }}%)
+</span>
+
+                        </div>
+
+                        <div class="category-track">
+
+                            <div class="category-fill"
+                                 style="width:{{ ((category.total / stats.total * 100)|round(1)) if stats.total else 0 }}%;">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="dashboard-empty">
+                        No category records available yet.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- PRIORITY MONITORING -->
+
+        <section class="admin-card">
+
+            <div style="display:flex;justify-content:space-between;
+                        align-items:center;gap:12px;flex-wrap:wrap;">
+
+                <h2 class="dashboard-section-title">
+                    Priority Monitoring
+                </h2>
+
+                <a href="{{ url_for('admin_issues') }}"
+                   class="dashboard-link">
+                    View All Issues →
+                </a>
+
+            </div>
+
+            {% for issue in priority_issues %}
+
+                <div class="priority-item">
+
+                    <div style="display:flex;justify-content:space-between;
+                                align-items:center;gap:10px;flex-wrap:wrap;">
+
+                        <h4>
+                            #{{ issue.id }} – {{ issue.title }}
+                        </h4>
+
+                        <span class="priority-score">
+                            Priority: {{ issue.priority_score }}
+                        </span>
+
+                    </div>
+
+                    <div class="priority-meta">
+
+                        {{ issue.category }}
+                        · Floor {{ issue.floor }}
+                        · Room {{ issue.room }}
+                        · Severity {{ issue.severity }}/5
+
+                    </div>
+
+                    <div style="display:flex;align-items:center;
+                                gap:10px;margin-top:9px;flex-wrap:wrap;">
+
+                        <span class="admin-status
+                            {% if issue.status == 'Resolved' %}
+                                status-resolved
+                            {% elif issue.status == 'In Progress' %}
+                                status-progress
+                            {% elif issue.status == 'Under Review' %}
+                                status-review
+                            {% else %}
+                                status-submitted
+                            {% endif %}">
+
+                            {{ issue.status }}
+
+                        </span>
+
+                        {% if issue.safety_flag %}
+
+                            <span class="safety-label">
+                                SAFETY FLAGGED
+                            </span>
+
+                        {% endif %}
+
+                        <a href="{{ url_for(
+                            'admin_issue_details',
+                            issue_id=issue.id
+                        ) }}"
+                           class="dashboard-link">
+                            View Details →
+                        </a>
+
+                    </div>
+
+                    <div class="priority-meta" style="margin-top:7px;">
+                        Reported by: {{ issue.student_name }}
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <p class="dashboard-empty">
+                    No pending issues available.
+                </p>
+
+            {% endfor %}
+
+        </section>
+
+<!-- =====================================
+     ADVANCED ANALYTICS
+===================================== -->
+
+<section class="dashboard-analytics">
+
+    <!-- MONTHLY ISSUE TRENDS -->
+
+    <div class="admin-card">
+
+        <h2 class="dashboard-section-title">
+            Monthly Issue Trends
+        </h2>
+
+        {% set max_issue = namespace(value=1) %}
+
+        {% for item in monthly_issues %}
+            {% if item.total > max_issue.value %}
+                {% set max_issue.value = item.total %}
+            {% endif %}
+        {% endfor %}
+
+        {% for item in monthly_issues %}
+
+        <div class="category-row">
+
+            <div class="category-heading">
+                <strong>{{ item.month }}</strong>
+                <span>{{ item.total }} Reports</span>
+            </div>
+
+            <div class="category-track">
+                <div class="category-fill"
+                     style="width:{{ (item.total / max_issue.value * 100)|round(1) }}%;">
+                </div>
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <p class="dashboard-empty">
+            No monthly issue records available.
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- MONTHLY RESOLUTION TRACKING -->
+
+    <div class="admin-card">
+
+        <h2 class="dashboard-section-title">
+            Monthly Resolution Tracking
+        </h2>
+
+        {% set max_resolved = namespace(value=1) %}
+
+        {% for item in monthly_resolved %}
+            {% if item.total > max_resolved.value %}
+                {% set max_resolved.value = item.total %}
+            {% endif %}
+        {% endfor %}
+
+        {% for item in monthly_resolved %}
+
+        <div class="category-row">
+
+            <div class="category-heading">
+                <strong>{{ item.month }}</strong>
+                <span>{{ item.total }} Resolved</span>
+            </div>
+
+            <div class="category-track">
+                <div class="category-fill"
+                     style="
+                        width:{{ (item.total / max_resolved.value * 100)|round(1) }}%;
+                        background:#65A832;
+                     ">
+                </div>
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <p class="dashboard-empty">
+            No resolved issue history available yet.
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- AVERAGE RESOLUTION TIME -->
+
+<section class="admin-card">
+
+    <h2 class="dashboard-section-title">
+        Average Issue Resolution Time
+    </h2>
+
+    {% if average_resolution_hours is not none %}
+
+        <div style="display:flex;align-items:center;
+                    gap:20px;flex-wrap:wrap;">
+
+            <div>
+                <div style="font-size:36px;font-weight:800;
+                            color:#65A832;">
+
+                    {{ average_resolution_hours }}
+
+                </div>
+
+                <small style="color:var(--admin-muted);">
+                    Average Hours
+                </small>
+            </div>
+
+            <div>
+                <div style="font-size:25px;font-weight:700;">
+
+                    {{ (average_resolution_hours / 24)|round(1) }}
+
+                </div>
+
+                <small style="color:var(--admin-muted);">
+                    Average Days
+                </small>
+            </div>
+
+        </div>
+
+        <p style="color:var(--admin-muted);font-size:13px;">
+            Average time between issue submission and its first recorded resolution.
+        </p>
+
+    {% else %}
+
+        <p class="dashboard-empty">
+            No completed issue resolution records are available
+            to calculate the average resolution time.
+        </p>
+
+    {% endif %}
+
+</section>
+
+
+
+        <!-- RECENT ISSUES -->
+
+        <section class="admin-card">
+
+            <div style="display:flex;justify-content:space-between;
+                        align-items:center;gap:10px;flex-wrap:wrap;">
+
+                <h2 class="dashboard-section-title">
+                    Recent Issue Reports
+                </h2>
+
+                <a href="{{ url_for('admin_issues') }}"
+                   class="dashboard-link">
+                    Manage All Issues →
+                </a>
+
+            </div>
+
+            <div class="admin-table-wrapper">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Issue ID</th>
+                            <th>Student</th>
+                            <th>Issue Title</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for issue in recent_issues %}
+
+                        <tr>
+
+                            <td>#{{ issue.id }}</td>
+
+                            <td>{{ issue.student_name }}</td>
+
+                            <td>{{ issue.title }}</td>
+
+                            <td>{{ issue.category }}</td>
+
+                            <td>
+                                <strong>
+                                    {{ issue.priority_score }}
+                                </strong>
+                            </td>
+
+                            <td>
+
+                                <span class="admin-status
+                                    {% if issue.status == 'Resolved' %}
+                                        status-resolved
+                                    {% elif issue.status == 'In Progress' %}
+                                        status-progress
+                                    {% elif issue.status == 'Under Review' %}
+                                        status-review
+                                    {% else %}
+                                        status-submitted
+                                    {% endif %}">
+
+                                    {{ issue.status }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <a href="{{ url_for(
+                                    'admin_issue_details',
+                                    issue_id=issue.id
+                                ) }}"
+                                   class="dashboard-link">
+                                    View Details
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="7"
+                                style="text-align:center;padding:30px;">
+
+                                No issue reports available yet.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer style="text-align:center;padding:20px;
+                       color:var(--admin-muted);font-size:12px;">
+
+            CampusFix | CSE Department Building
+            <br>
+            Issue Management & Monitoring System
+
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

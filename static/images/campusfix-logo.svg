@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 88" role="img" aria-labelledby="title desc">
+<title id="title">CampusFix logo</title><desc id="desc">Building, repair symbol and CampusFix wordmark in espresso and caramel</desc>
+<rect x="1.5" y="7" width="74" height="74" rx="18" fill="#302019"/>
+<path d="M14 35L38 20 62 35" fill="none" stroke="#F4EBDD" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 37H56M25 42V63M38 42V63M51 42V63M20 65H56" stroke="#F4EBDD" stroke-width="4" stroke-linecap="round"/>
+<circle cx="58" cy="61" r="14" fill="#C28B57" stroke="#302019" stroke-width="3"/>
+<path d="M52 61L56 65 64 56" fill="none" stroke="#302019" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="92" y="51" font-family="Arial,Helvetica,sans-serif" font-size="40" font-weight="800" letter-spacing="-1.5" fill="#302019">Campus<tspan fill="#A96B35">Fix</tspan></text>
+<text x="95" y="71" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="600" letter-spacing="1.2" fill="#67432F">CSE DEPARTMENT · IIUC</text>
+</svg>

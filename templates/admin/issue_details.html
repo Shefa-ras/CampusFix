@@ -1,0 +1,400 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Issue Details | CampusFix</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        .issue-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+            gap: 22px;
+        }
+
+        .issue-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .issue-info-item {
+            background: #F9F3F4;
+            padding: 15px;
+            border-radius: 9px;
+            overflow-wrap: anywhere;
+        }
+
+        .issue-info-item small {
+            display: block;
+            color: var(--admin-muted);
+            margin-bottom: 7px;
+        }
+
+        .issue-description {
+            background: #F9F3F4;
+            border-radius: 10px;
+            padding: 18px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .issue-form-field {
+            margin-bottom: 18px;
+        }
+
+        .issue-form-field label {
+            display: block;
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .issue-form-field select,
+        .issue-form-field textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid var(--admin-border);
+            border-radius: 8px;
+            font: inherit;
+            background: white;
+        }
+
+        .issue-form-field textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        .history-item {
+            padding: 16px;
+            border-left: 3px solid var(--admin-primary);
+            background: #F9F3F4;
+            border-radius: 0 9px 9px 0;
+            margin-bottom: 14px;
+        }
+
+        .history-item p {
+            margin: 7px 0;
+        }
+
+        .safety-notice {
+            background: #FCEBD7;
+            color: #89520B;
+            border-radius: 9px;
+            padding: 14px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 850px) {
+            .issue-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 550px) {
+            .issue-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="admin-body">
+
+<div class="admin-layout">
+
+    <aside class="admin-sidebar">
+
+        <div class="admin-brand">
+            Campus<span>Fix</span>
+        </div>
+
+        <nav class="admin-nav">
+            <a href="{{ url_for('admin_dashboard') }}">◈ Dashboard</a>
+            <a href="{{ url_for('admin_issues') }}" class="active">▣ All Issues</a>
+            <a href="{{ url_for('admin_students') }}">♙ Students</a>
+            <a href="{{ url_for('admin_database') }}">▤ Database Overview</a>
+        </nav>
+
+        <div style="margin-top:40px;">
+            <form method="POST" action="{{ url_for('logout') }}">
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        style="background:none;border:none;
+                        color:#E8DDE0;cursor:pointer;font-size:15px;">
+                    ↪ Logout
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <main class="admin-main">
+
+        <a href="{{ url_for('admin_issues') }}"
+           style="display:inline-block;margin-bottom:20px;
+           color:var(--admin-primary);text-decoration:none;
+           font-weight:600;">
+            ← Back to All Issues
+        </a>
+
+        <header class="admin-topbar">
+            <div>
+                <h1>Issue #{{ issue.id }}</h1>
+                <p class="admin-subtitle">
+                    Complete report details and resolution management.
+                </p>
+            </div>
+
+            <span class="admin-status status-review">
+                {{ issue.status }}
+            </span>
+        </header>
+
+        {% if issue.safety_flag %}
+        <div class="safety-notice">
+            <strong>Safety Concern Flagged</strong>
+            <p>
+                This report was submitted under the Safety Hazard category.
+                Verify the situation before taking action.
+            </p>
+        </div>
+        {% endif %}
+
+        <div class="issue-layout">
+
+            <!-- LEFT: ISSUE INFORMATION -->
+
+            <div>
+
+                <section class="admin-card">
+
+                    <h2>{{ issue.title }}</h2>
+
+                    <div class="issue-info-grid">
+
+                        <div class="issue-info-item">
+                            <small>Issue ID</small>
+                            <strong>#{{ issue.id }}</strong>
+                        </div>
+
+                        <div class="issue-info-item">
+                            <small>Category</small>
+                            <strong>{{ issue.category }}</strong>
+                        </div>
+
+                        <div class="issue-info-item">
+                            <small>Severity</small>
+                            <strong>{{ issue.severity }} / 5</strong>
+                        </div>
+
+                        <div class="issue-info-item">
+                            <small>Priority Score</small>
+                            <strong>{{ issue.priority_score }}</strong>
+                        </div>
+
+                        <div class="issue-info-item">
+                            <small>Floor</small>
+                            <strong>{{ issue.floor }}</strong>
+                        </div>
+
+                        <div class="issue-info-item">
+                            <small>Room / Location</small>
+                            <strong>{{ issue.room }}</strong>
+                        </div>
+
+                        <div class="issue-info-item">
+                            <small>Submitted On</small>
+                            <strong>{{ issue.created_at }}</strong>
+                        </div>
+
+                        <div class="issue-info-item">
+                            <small>Safety Flag</small>
+                            <strong>
+                                {{ 'Yes - Review Required' if issue.safety_flag else 'No' }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <h3 style="margin-top:25px;">Issue Description</h3>
+
+                    <div class="issue-description">{{ issue.description }}</div>
+
+                </section>
+
+                <section class="admin-card">
+
+                    <h2>Student Information</h2>
+
+                    <div class="issue-info-grid">
+
+                        <div class="issue-info-item">
+                            <small>Student Name</small>
+                            <strong>{{ issue.student_name }}</strong>
+                        </div>
+
+                        <div class="issue-info-item">
+                            <small>Student ID</small>
+                            <strong>{{ issue.student_number or 'N/A' }}</strong>
+                        </div>
+
+                        <div class="issue-info-item">
+                            <small>Email</small>
+                            <strong>{{ issue.student_email }}</strong>
+                        </div>
+
+                        <div class="issue-info-item">
+                            <small>Phone</small>
+                            <strong>{{ issue.student_phone or 'Not provided' }}</strong>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- RIGHT: MANAGEMENT -->
+
+            <div>
+
+                <section class="admin-card">
+
+                    <h2>Manage Issue</h2>
+
+                    <form method="POST"
+                          action="{{ url_for(
+                              'admin_update_issue',
+                              issue_id=issue.id
+                          ) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <div class="issue-form-field">
+
+                            <label for="status">Update Issue Status</label>
+
+                            <select name="status" id="status" required>
+
+                                {% for status in report_statuses %}
+
+                                <option value="{{ status }}"
+                                    {% if issue.status == status %}selected{% endif %}>
+                                    {{ status }}
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <div class="issue-form-field">
+
+                            <label for="admin_remarks">
+                                Admin Remarks
+                            </label>
+
+                            <textarea
+                                name="admin_remarks"
+                                id="admin_remarks"
+                                maxlength="2000"
+                                placeholder="Write your review, action taken or resolution remarks...">{{ issue.admin_remarks or '' }}</textarea>
+
+                        </div>
+
+                        <button type="submit"
+                                class="admin-btn"
+                                style="width:100%;">
+                            Save Updates
+                        </button>
+
+                    </form>
+
+                </section>
+
+                <section class="admin-card">
+
+                    <h2>Current Admin Remarks</h2>
+
+                    {% if issue.admin_remarks %}
+
+                        <div class="issue-description">
+                            {{ issue.admin_remarks }}
+                        </div>
+
+                    {% else %}
+
+                        <p style="color:var(--admin-muted);">
+                            No admin remarks added yet.
+                        </p>
+
+                    {% endif %}
+
+                </section>
+
+            </div>
+
+        </div>
+
+        <!-- STATUS HISTORY -->
+
+        <section class="admin-card">
+
+            <h2>Issue Status History</h2>
+
+            {% for item in history %}
+
+                <div class="history-item">
+
+                    <strong>
+                        {{ item.old_status }}
+                        →
+                        {{ item.new_status }}
+                    </strong>
+
+                    <p>
+                        <small>Updated by: {{ item.admin_name }}</small>
+                    </p>
+
+                    {% if item.remarks %}
+                        <p>{{ item.remarks }}</p>
+                    {% endif %}
+
+                    <small>{{ item.created_at }}</small>
+
+                </div>
+
+            {% else %}
+
+                <p style="color:var(--admin-muted);">
+                    No status changes recorded yet.
+                </p>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,597 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>All Issues | CampusFix</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        .issues-heading {
+            margin-bottom: 25px;
+        }
+
+        .issues-heading h1 {
+            margin-bottom: 7px;
+        }
+
+        .issues-toolbar {
+            display: grid;
+            grid-template-columns: 2fr repeat(4, minmax(130px, 1fr));
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .issues-toolbar input,
+        .issues-toolbar select {
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid var(--admin-border);
+            border-radius: 8px;
+            background: white;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .issues-toolbar input:focus,
+        .issues-toolbar select:focus {
+            outline: none;
+            border-color: var(--admin-primary);
+        }
+
+        .issues-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 17px;
+        }
+
+        .issues-count {
+            color: var(--admin-muted);
+            font-size: 14px;
+        }
+
+        .issues-count strong {
+            color: var(--admin-primary);
+            font-size: 18px;
+        }
+
+        .issue-id {
+            color: var(--admin-primary);
+            font-weight: 700;
+        }
+
+        .severity-high {
+            color: #B51222;
+            font-weight: 700;
+        }
+
+        .severity-medium {
+            color: #A36B16;
+            font-weight: 700;
+        }
+
+        .severity-low {
+            color: #398044;
+            font-weight: 700;
+        }
+
+        .priority-value {
+            font-weight: 800;
+            color: var(--admin-primary);
+        }
+
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 35px 15px;
+            color: var(--admin-muted);
+        }
+
+        .admin-nav a {
+            display: block;
+        }
+
+        .issues-reset {
+            background: #eee;
+            color: #343036;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 15px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .issues-reset:hover {
+            background: #e3d9dc;
+        }
+
+        @media(max-width: 1100px) {
+            .issues-toolbar {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 550px) {
+            .issues-toolbar {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body class="admin-body">
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="admin-sidebar">
+
+        <div class="admin-brand">
+            Campus<span>Fix</span>
+        </div>
+
+        <nav class="admin-nav">
+
+            <a href="{{ url_for('admin_dashboard') }}">
+                ◈ Dashboard
+            </a>
+
+            <a href="{{ url_for('admin_issues') }}" class="active">
+                ▣ All Issues
+            </a>
+
+        </nav>
+
+        <div style="margin-top:40px;">
+
+            <form method="POST" action="{{ url_for('logout') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        style="background:none;
+                               border:none;
+                               color:#E8DDE0;
+                               font-size:15px;
+                               cursor:pointer;
+                               padding:10px 0;">
+                    ↪ Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+
+            <div class="issues-heading">
+
+                <h1>All Issues</h1>
+
+                <p class="admin-subtitle">
+                    Manage and monitor all reported CSE building issues.
+                </p>
+
+            </div>
+
+            <div>
+                <strong>Administrator</strong>
+            </div>
+
+        </header>
+
+
+        <!-- ISSUE MANAGEMENT -->
+
+        <section class="admin-card">
+
+            <div class="issues-summary">
+
+                <div>
+                    <h2 style="margin-bottom:5px;">
+                        Issue Management
+                    </h2>
+
+                    <span class="issues-count">
+                        Showing
+                        <strong id="visibleCount">{{ issues|length }}</strong>
+                        of {{ issues|length }} issues
+                    </span>
+                </div>
+
+                <button type="button"
+                        class="issues-reset"
+                        onclick="resetFilters()">
+                    Reset Filters
+                </button>
+
+            </div>
+
+
+            <!-- SEARCH AND FILTERS -->
+
+            <div class="issues-toolbar">
+
+                <input
+                    type="search"
+                    id="issueSearch"
+                    placeholder="Search ID, title or student..."
+                >
+
+                <select id="floorFilter">
+                    <option value="">All Floors</option>
+                    {% for floor in issues|map(attribute='floor')|unique|sort %}
+                    <option value="{{ floor|lower }}">
+                        {{ floor }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                    {% for category in issues|map(attribute='category')|unique|sort %}
+                    <option value="{{ category|lower }}">
+                        {{ category }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <select id="severityFilter">
+                    <option value="">All Severity</option>
+                    <option value="5">Severity 5</option>
+                    <option value="4">Severity 4</option>
+                    <option value="3">Severity 3</option>
+                    <option value="2">Severity 2</option>
+                    <option value="1">Severity 1</option>
+                </select>
+
+                <select id="statusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="Submitted">Submitted</option>
+                    <option value="Under Review">Under Review</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Resolved">Resolved</option>
+                </select>
+
+            </div>
+
+
+            <!-- SORTING -->
+
+            <div style="margin-bottom:18px;">
+
+                <label for="prioritySort"
+                       style="font-size:13px;font-weight:600;">
+                    Sort Issues:
+                </label>
+
+                <select id="prioritySort"
+                        style="padding:9px;
+                               border:1px solid var(--admin-border);
+                               border-radius:7px;
+                               margin-left:8px;">
+
+                    <option value="priority-desc">
+                        Highest Priority First
+                    </option>
+
+                    <option value="priority-asc">
+                        Lowest Priority First
+                    </option>
+
+                    <option value="newest">
+                        Newest First
+                    </option>
+
+                    <option value="oldest">
+                        Oldest First
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- ISSUE TABLE -->
+
+            <div class="admin-table-wrapper">
+
+                <table class="admin-table" id="issuesTable">
+
+                    <thead>
+                        <tr>
+                            <th>Issue ID</th>
+                            <th>Student</th>
+                            <th>Issue Title</th>
+                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Severity</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="issuesTableBody">
+
+                        {% for issue in issues %}
+
+                        <tr class="issue-row"
+                            data-id="{{ issue.id }}"
+                            data-student="{{ issue.student_name|lower }}"
+                            data-title="{{ issue.title|lower }}"
+                            data-floor="{{ issue.floor|lower }}"
+                            data-category="{{ issue.category|lower }}"
+                            data-severity="{{ issue.severity }}"
+                            data-status="{{ issue.status }}"
+                            data-priority="{{ issue.priority_score }}"
+                            data-date="{{ issue.created_at }}">
+
+                            <td class="issue-id">
+                                #{{ issue.id }}
+                            </td>
+
+                            <td>
+                                {{ issue.student_name }}
+                            </td>
+
+                            <td>
+                                {{ issue.title }}
+                            </td>
+
+                            <td>
+                                {{ issue.category }}
+                            </td>
+
+                            <td>
+                                {{ issue.floor }} / {{ issue.room }}
+                            </td>
+
+                            <td>
+                                <span class="
+                                    {% if issue.severity >= 4 %}
+                                        severity-high
+                                    {% elif issue.severity == 3 %}
+                                        severity-medium
+                                    {% else %}
+                                        severity-low
+                                    {% endif %}
+                                ">
+                                    {{ issue.severity }}/5
+                                </span>
+                            </td>
+
+                            <td class="priority-value">
+                                {{ issue.priority_score }}
+                            </td>
+
+                            <td>
+                                <span class="admin-status
+                                    {% if issue.status == 'Resolved' %}
+                                        status-resolved
+                                    {% elif issue.status == 'In Progress' %}
+                                        status-progress
+                                    {% elif issue.status == 'Under Review' %}
+                                        status-review
+                                    {% else %}
+                                        status-submitted
+                                    {% endif %}
+                                ">
+                                    {{ issue.status }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ issue.created_at }}
+                            </td>
+
+<td>
+    <a href="{{ url_for(
+        'admin_issue_details',
+        issue_id=issue.id
+    ) }}"
+       class="admin-btn"
+       style="padding:8px 12px;font-size:12px;">
+
+        View Details
+
+    </a>
+</td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="10" style="text-align:center;padding:30px;">
+                                No issue reports available yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+                <div class="no-results" id="noResults">
+                    <h3>No matching issues found.</h3>
+                    <p>Try changing your search or filters.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- FILTER AND SORT SCRIPT -->
+
+<script>
+
+const searchInput = document.getElementById("issueSearch");
+const floorFilter = document.getElementById("floorFilter");
+const categoryFilter = document.getElementById("categoryFilter");
+const severityFilter = document.getElementById("severityFilter");
+const statusFilter = document.getElementById("statusFilter");
+const prioritySort = document.getElementById("prioritySort");
+
+const tableBody = document.getElementById("issuesTableBody");
+
+function filterIssues() {
+
+    const search = searchInput.value.toLowerCase().trim();
+    const floor = floorFilter.value;
+    const category = categoryFilter.value;
+    const severity = severityFilter.value;
+    const status = statusFilter.value;
+
+    const rows = Array.from(
+        tableBody.querySelectorAll(".issue-row")
+    );
+
+    rows.forEach(row => {
+
+        const matchesSearch =
+            row.dataset.id.includes(search) ||
+            row.dataset.student.includes(search) ||
+            row.dataset.title.includes(search);
+
+        const matchesFloor =
+            !floor || row.dataset.floor === floor;
+
+        const matchesCategory =
+            !category || row.dataset.category === category;
+
+        const matchesSeverity =
+            !severity || row.dataset.severity === severity;
+
+        const matchesStatus =
+            !status || row.dataset.status === status;
+
+        row.style.display = (
+            matchesSearch &&
+            matchesFloor &&
+            matchesCategory &&
+            matchesSeverity &&
+            matchesStatus
+        ) ? "" : "none";
+
+    });
+
+    sortIssues();
+
+    updateCount();
+
+}
+
+
+function sortIssues() {
+
+    const rows = Array.from(
+        tableBody.querySelectorAll(".issue-row")
+    );
+
+    const mode = prioritySort.value;
+
+    rows.sort((a, b) => {
+
+        if (mode === "priority-desc") {
+            return Number(b.dataset.priority) -
+                   Number(a.dataset.priority);
+        }
+
+        if (mode === "priority-asc") {
+            return Number(a.dataset.priority) -
+                   Number(b.dataset.priority);
+        }
+
+        if (mode === "newest") {
+            return b.dataset.date.localeCompare(a.dataset.date);
+        }
+
+        if (mode === "oldest") {
+            return a.dataset.date.localeCompare(b.dataset.date);
+        }
+
+        return 0;
+
+    });
+
+    rows.forEach(row => tableBody.appendChild(row));
+
+}
+
+
+function updateCount() {
+
+    const rows = Array.from(
+        tableBody.querySelectorAll(".issue-row")
+    );
+
+    const visible = rows.filter(
+        row => row.style.display !== "none"
+    ).length;
+
+    document.getElementById("visibleCount").textContent = visible;
+
+    document.getElementById("noResults").style.display =
+        visible === 0 ? "block" : "none";
+
+    document.getElementById("issuesTable").style.display =
+        visible === 0 ? "none" : "table";
+
+}
+
+
+function resetFilters() {
+
+    searchInput.value = "";
+    floorFilter.value = "";
+    categoryFilter.value = "";
+    severityFilter.value = "";
+    statusFilter.value = "";
+    prioritySort.value = "priority-desc";
+
+    filterIssues();
+
+}
+
+
+searchInput.addEventListener("input", filterIssues);
+floorFilter.addEventListener("change", filterIssues);
+categoryFilter.addEventListener("change", filterIssues);
+severityFilter.addEventListener("change", filterIssues);
+statusFilter.addEventListener("change", filterIssues);
+prioritySort.addEventListener("change", filterIssues);
+
+</script>
+
+</body>
+</html>

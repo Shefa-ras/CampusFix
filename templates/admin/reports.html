@@ -1,0 +1,597 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reports & Analytics | CampusFix</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <style>
+        .report-filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+
+        .report-filters label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .report-filters input {
+            padding: 11px;
+            border: 1px solid var(--admin-border);
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .report-card {
+            background: var(--admin-white);
+            border: 1px solid var(--admin-border);
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: var(--admin-shadow);
+        }
+
+        .report-card h3 {
+            color: var(--admin-muted);
+            font-size: 13px;
+            margin: 0 0 12px;
+        }
+
+        .report-number {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--admin-primary);
+        }
+
+        .report-two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .report-bar-row {
+            margin-bottom: 20px;
+        }
+
+        .report-bar-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .report-bar-track {
+            height: 10px;
+            background: #F0E6E9;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .report-bar-fill {
+            height: 100%;
+            background: var(--admin-primary);
+            border-radius: 20px;
+        }
+
+        .report-green {
+            background: #65A832;
+        }
+
+        .report-empty {
+            color: var(--admin-muted);
+            font-size: 13px;
+            padding: 15px 0;
+        }
+
+        .report-heading {
+            font-size: 19px;
+            margin: 0 0 20px;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        @media(max-width: 1000px) {
+            .report-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 750px) {
+            .report-two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 500px) {
+            .report-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .report-filters input {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+
+        @media print {
+            .admin-sidebar,
+            .report-filters,
+            .report-actions {
+                display: none !important;
+            }
+
+            .admin-main {
+                padding: 10px;
+            }
+
+            .admin-card,
+            .report-card {
+                box-shadow: none;
+                break-inside: avoid;
+            }
+
+            .admin-layout {
+                display: block;
+            }
+        }
+    </style>
+
+</head>
+
+<body class="admin-body">
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="admin-sidebar">
+
+        <div class="admin-brand">
+            Campus<span>Fix</span>
+        </div>
+
+        <nav class="admin-nav">
+
+            <a href="{{ url_for('admin_dashboard') }}">
+                ◈ Dashboard
+            </a>
+
+            <a href="{{ url_for('admin_issues') }}">
+                ▣ All Issues
+            </a>
+
+            <a href="{{ url_for('admin_students') }}">
+                ♙ Students
+            </a>
+
+            <a href="{{ url_for('admin_reports') }}"
+               class="active">
+                ◷ Reports & Analytics
+            </a>
+
+            <a href="{{ url_for('admin_database') }}">
+                ▤ Database Overview
+            </a>
+
+        </nav>
+
+        <div style="margin-top:40px;">
+
+            <form method="POST" action="{{ url_for('logout') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        style="background:none;border:none;
+                        color:#E8DDE0;font-size:15px;cursor:pointer;">
+                    ↪ Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+
+            <div>
+                <h1>Reports & Analytics</h1>
+
+                <p class="admin-subtitle">
+                    CampusFix – CSE Department Building
+                </p>
+            </div>
+
+            <strong>Administrator</strong>
+
+        </header>
+
+
+        <!-- DATE FILTER -->
+
+        <section class="admin-card">
+
+            <h2 class="report-heading">
+                Report Filters
+            </h2>
+
+            <form method="GET"
+                  action="{{ url_for('admin_reports') }}"
+                  class="report-filters">
+
+                <div>
+                    <label for="date_from">From Date</label>
+
+                    <input type="date"
+                           id="date_from"
+                           name="date_from"
+                           value="{{ date_from }}">
+                </div>
+
+                <div>
+                    <label for="date_to">To Date</label>
+
+                    <input type="date"
+                           id="date_to"
+                           name="date_to"
+                           value="{{ date_to }}">
+                </div>
+
+                <button type="submit" class="admin-btn">
+                    Apply Filters
+                </button>
+
+                <a href="{{ url_for('admin_reports') }}"
+                   class="admin-btn admin-btn-secondary">
+                    Reset
+                </a>
+
+            </form>
+
+        </section>
+
+
+        <!-- REPORT STATISTICS -->
+
+        <section class="report-grid">
+
+            <div class="report-card">
+                <h3>Total Issues</h3>
+                <div class="report-number">
+                    {{ stats.total or 0 }}
+                </div>
+                <small>Reported issues</small>
+            </div>
+
+            <div class="report-card">
+                <h3>Submitted</h3>
+                <div class="report-number">
+                    {{ stats.submitted or 0 }}
+                </div>
+                <small>Awaiting review</small>
+            </div>
+
+            <div class="report-card">
+                <h3>In Progress</h3>
+                <div class="report-number">
+                    {{ stats.in_progress or 0 }}
+                </div>
+                <small>Under resolution</small>
+            </div>
+
+            <div class="report-card">
+                <h3>Resolved</h3>
+                <div class="report-number">
+                    {{ stats.resolved or 0 }}
+                </div>
+                <small>Completed issues</small>
+            </div>
+
+            <div class="report-card">
+                <h3>Under Review</h3>
+                <div class="report-number">
+                    {{ stats.under_review or 0 }}
+                </div>
+                <small>Being assessed</small>
+            </div>
+
+            <div class="report-card">
+                <h3>Safety-Flagged</h3>
+                <div class="report-number">
+                    {{ stats.safety_flagged or 0 }}
+                </div>
+                <small>Reported safety concerns</small>
+            </div>
+
+            <div class="report-card">
+                <h3>Pending Issues</h3>
+                <div class="report-number">
+                    {{ (stats.total or 0) - (stats.resolved or 0) }}
+                </div>
+                <small>Not yet resolved</small>
+            </div>
+
+            <div class="report-card">
+                <h3>Resolution Rate</h3>
+
+                <div class="report-number">
+                    {{ ((stats.resolved / stats.total * 100)|round(1))
+                       if stats.total else 0 }}%
+                </div>
+
+                <small>Resolved issue percentage</small>
+            </div>
+
+        </section>
+
+
+        <!-- CATEGORY AND SEVERITY ANALYSIS -->
+
+        <section class="report-two-column">
+
+            <!-- CATEGORY -->
+
+            <div class="admin-card">
+
+                <h2 class="report-heading">
+                    Category-wise Issue Distribution
+                </h2>
+
+                {% set max_category = namespace(value=1) %}
+
+                {% for item in category_reports %}
+                    {% if item.total > max_category.value %}
+                        {% set max_category.value = item.total %}
+                    {% endif %}
+                {% endfor %}
+
+                {% for item in category_reports %}
+
+                    <div class="report-bar-row">
+
+                        <div class="report-bar-heading">
+                            <strong>{{ item.category }}</strong>
+                            <span>
+    {{ item.total }}
+    ({{ ((item.total / stats.total * 100)|round(1)) if stats.total else 0 }}%)
+</span>
+                        </div>
+
+                        <div class="report-bar-track">
+
+                            <div class="report-bar-fill"
+                                 style="width:{{ ((item.total / stats.total * 100)|round(1)) if stats.total else 0 }}%;"
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="report-empty">
+                        No category data available.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- SEVERITY -->
+
+            <div class="admin-card">
+
+                <h2 class="report-heading">
+                    Severity Analysis
+                </h2>
+
+                {% set max_severity = namespace(value=1) %}
+
+                {% for item in severity_reports %}
+                    {% if item.total > max_severity.value %}
+                        {% set max_severity.value = item.total %}
+                    {% endif %}
+                {% endfor %}
+
+                {% for item in severity_reports %}
+
+                    <div class="report-bar-row">
+
+                        <div class="report-bar-heading">
+
+                            <strong>
+                                Severity Level {{ item.severity }}
+                            </strong>
+
+                            <span>
+    {{ item.total }} Issues
+    ({{ ((item.total / stats.total * 100)|round(1)) if stats.total else 0 }}%)
+</span>
+
+                        </div>
+
+                        <div class="report-bar-track">
+
+                            <div class="report-bar-fill
+                                {% if item.severity <= 2 %}
+                                    report-green
+                                {% endif %}"
+                            style="width:{{ ((item.total / stats.total * 100)|round(1)) if stats.total else 0 }}%;"
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="report-empty">
+                        No severity records available.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- MONTHLY REPORT -->
+
+        <section class="admin-card">
+
+            <h2 class="report-heading">
+                Monthly Issue Performance
+            </h2>
+
+            <div class="admin-table-wrapper">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Month</th>
+                            <th>Total Reports</th>
+                            <th>Resolved</th>
+                            <th>Pending</th>
+                            <th>Resolution Rate</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in monthly_reports %}
+
+                        <tr>
+
+                            <td>{{ item.month }}</td>
+
+                            <td>{{ item.total }}</td>
+
+                            <td>{{ item.resolved or 0 }}</td>
+
+                            <td>
+                                {{ item.total - (item.resolved or 0) }}
+                            </td>
+
+                            <td>
+                                {{ (((item.resolved or 0) / item.total * 100)|round(1))
+                                   if item.total else 0 }}%
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5"
+                                style="text-align:center;padding:25px;">
+                                No monthly reports available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- PRINT REPORT -->
+
+        <section class="admin-card">
+
+            <div style="display:flex;justify-content:space-between;
+                        align-items:center;gap:15px;flex-wrap:wrap;">
+
+                <div>
+                    <h2 class="report-heading">
+                        Export Report
+                    </h2>
+
+                    <p style="color:var(--admin-muted);
+                              font-size:13px;">
+                        Print or save the current filtered report as PDF.
+                    </p>
+                </div>
+
+                <div class="report-actions">
+
+                    <button type="button"
+                            class="admin-btn"
+                            onclick="window.print()">
+                        Print / Save as PDF
+                    </button>
+
+<a href="{{ url_for(
+    'admin_export_csv',
+    date_from=date_from,
+    date_to=date_to
+) }}"
+   class="admin-btn admin-btn-secondary">
+
+    Download CSV Report
+
+</a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <footer style="text-align:center;padding:20px;
+                       color:var(--admin-muted);font-size:12px;">
+
+            CampusFix | CSE Department Building
+            <br>
+            Administrative Reporting System
+
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
